@@ -7,7 +7,7 @@ from app.core.enums import GroupType
 from app.services.schedule import ScheduleService
 
 
-log = structlog.getLogger()
+log = structlog.get_logger()
 
 
 async def update_college_schedule() -> None:

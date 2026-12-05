@@ -1,28 +1,27 @@
 import logging
 import sys
 from datetime import datetime
+from typing import Any
 
 import structlog
+from structlog.typing import EventDict
 
 from app.core.constants import TZ
 
 
-def add_timestamp():
-    def processor(logger, method_name, event_dict):
-        event_dict["timestamp"] = datetime.now(TZ).isoformat()
-        return event_dict
+def add_timestamp(_logger: Any, _method_name: str, event_dict: EventDict) -> EventDict:
+    """Добавляет к записи время в часовом поясе из конфига."""
 
-    return processor
+    event_dict["timestamp"] = datetime.now(TZ).isoformat()
+    return event_dict
 
 
 def setup_logging() -> None:
-    timestamp_processor = add_timestamp()
-
     shared_processors = [
         structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_log_level,
         structlog.stdlib.add_logger_name,
-        timestamp_processor,
+        add_timestamp,
         structlog.processors.StackInfoRenderer(),
         structlog.processors.format_exc_info,
     ]
@@ -51,7 +50,7 @@ def setup_logging() -> None:
             structlog.stdlib.filter_by_level,
             structlog.stdlib.add_logger_name,
             structlog.stdlib.add_log_level,
-            timestamp_processor,
+            add_timestamp,
             structlog.stdlib.PositionalArgumentsFormatter(),
             structlog.processors.StackInfoRenderer(),
             structlog.processors.format_exc_info,

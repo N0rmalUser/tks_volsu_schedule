@@ -17,7 +17,7 @@ log = structlog.get_logger()
 async def user_blocked_bot(event: ChatMemberUpdated, session: AsyncSession) -> None:
     """Хендлер для считывания блокировки бота пользователем."""
 
-    log.info("block_bot")
+    log.info("user.bot_blocked")
     service = await UserService.create(session, Platform.TELEGRAM, event.from_user.id)
     await service.set_bot_blocked(True)
     topic_id = await service.get_tg_topic_id()
