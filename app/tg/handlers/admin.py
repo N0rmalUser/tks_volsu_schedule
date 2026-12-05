@@ -22,16 +22,16 @@ router = Router()
 log = logging.getLogger(__name__)
 
 
-@router.message(Command("menu"), ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id))
-async def menu_command_track(msg: Message) -> None:
+ADMIN_CHAT = ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id)
+
+
+@router.message(Command("menu"), ADMIN_CHAT)
+async def menu_command_handler(msg: Message) -> None:
     await msg.answer("Меню админа", reply_markup=kb.admin_menu())
 
 
-@router.message(
-    Command("university"), ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id)
-)
-async def update_handler(msg: Message) -> None:
-
+@router.message(Command("university"), ADMIN_CHAT)
+async def university_handler(msg: Message) -> None:
     start = await msg.answer("Обновляю расписание университета...")
     try:
         await update_university_schedule()
@@ -42,7 +42,7 @@ async def update_handler(msg: Message) -> None:
     await start.edit_text("База данных расписания университета обновлена")
 
 
-@router.message(Command("college"), ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id))
+@router.message(Command("college"), ADMIN_CHAT)
 async def college_handler(msg: Message) -> None:
 
     start = await msg.answer("Обновляю расписание колледжа...")
@@ -56,7 +56,7 @@ async def college_handler(msg: Message) -> None:
     log.info("schedule.college_updated")
 
 
-@router.message(Command("track"), ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id))
+@router.message(Command("track"), ADMIN_CHAT)
 async def track_command_handler(msg: Message, command: CommandObject, session: AsyncSession) -> None:
     """Включает/выключает трекинг для пользователя или для всех пользователей."""
 
@@ -80,7 +80,7 @@ async def track_command_handler(msg: Message, command: CommandObject, session: A
             await start.edit_text(f"Трекинг {'включен' if tracked else 'выключен'}")
 
 
-@router.message(Command("info"), ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id))
+@router.message(Command("info"), ADMIN_CHAT)
 async def info_command_handler(msg: Message, session: AsyncSession) -> None:
     """Присылает информацию о пользователе топика"""
 
@@ -108,7 +108,7 @@ async def teacher_command_handler(msg: Message, session: AsyncSession) -> None:
         await start.edit_text("Тип пользователя изменён на `teacher`")
 
 
-@router.message(Command("student"), ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id))
+@router.message(Command("student"), ADMIN_CHAT)
 async def student_command_handler(msg: Message, session: AsyncSession) -> None:
     start = await msg.answer("Изменяю тип пользователя...")
     if start.message_thread_id:
@@ -119,7 +119,7 @@ async def student_command_handler(msg: Message, session: AsyncSession) -> None:
         await start.edit_text("Тип пользователя изменён на `student`")
 
 
-@router.message(F.document, ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id))
+@router.message(F.document, ADMIN_CHAT)
 async def file_handler(msg: Message) -> None:
     """Ловит .docx-файлы с расписанием университета и сохраняет их в папку с расписанием групп."""
 
@@ -153,7 +153,7 @@ async def send_collected_messages(msg: Message) -> None:
         del msg.bot.collected_messages
 
 
-@router.message(ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id))
+@router.message(ADMIN_CHAT)
 async def topic_message_handler(msg: Message, session: AsyncSession) -> None:
     """Отправляет сообщение в личный топик пользователя"""
 
