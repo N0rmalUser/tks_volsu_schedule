@@ -1,10 +1,10 @@
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
 
 from app.common.schedule_formater import ScheduleFormatter
 from app.core.config import config
-from app.core.constants import TZ, WEEK_MAP
+from app.core.constants import TZ
 from app.core.enums import Keyboard, WeekType
 from app.schemas.keyboard import KeyboardData
 from app.schemas.user import UserInfo
@@ -15,16 +15,32 @@ from app.services.user import UserService
 keyboard_data = KeyboardData()
 
 
+def get_week_type(day: date) -> WeekType:
+    """Определяет числитель или знаменатель для даты.
+
+    Недели отсчитываются непрерывно от 1 сентября текущего учебного года,
+    поэтому результат не зависит от количества ISO-недель в году.
+    """
+
+    def week_start(value: date) -> date:
+        return value - timedelta(days=value.weekday())
+
+    year = day.year if day.month >= 9 else day.year - 1
+    weeks_passed = (week_start(day) - week_start(date(year, 9, 1))).days // 7
+    first_week_is_numerator = config.numerator != 0
+    is_numerator = (weeks_passed % 2 == 0) == first_week_is_numerator
+
+    return WeekType.ODD if is_numerator else WeekType.EVEN
+
+
 def get_today() -> tuple[int, WeekType]:
-    """Метод для получения сегодняшнего дня и недели"""
+    """Возвращает сегодняшний день недели (1-6) и тип недели. В воскресенье возвращает следующий понедельник."""
 
-    day = int(f"{datetime.now(TZ).weekday() + 1}")
-    week_int = 2 if config.numerator == 0 else 1
-    week = week_int if datetime.now(TZ).isocalendar()[1] % 2 == 0 else 3 - week_int
-    if day == 7:
-        return 1, WEEK_MAP[week + 1 if week == 1 else week - 1]
+    today = datetime.now(TZ).date()
+    if today.isoweekday() == 7:
+        today += timedelta(days=1)
 
-    return day, WEEK_MAP[week]
+    return today.isoweekday(), get_week_type(today)
 
 
 async def get_schedule(target: Keyboard, day: int, week: WeekType, value: int) -> str:
