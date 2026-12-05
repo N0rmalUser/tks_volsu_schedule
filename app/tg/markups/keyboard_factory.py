@@ -21,7 +21,7 @@ class DayCallbackFactory(CallbackData, prefix="common"):
 
 
 class DefaultChangeCallbackFactory(CallbackData, prefix="default"):
-    """Фабрика для создания CallbackData для клавиатур выбора преподавателя, группы или аудитории."""
+    """Фабрика для создания CallbackData для клавиатур выбора преподавателя или группы по умолчанию."""
 
     action: str | None = None
     value: int

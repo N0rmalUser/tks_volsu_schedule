@@ -31,7 +31,7 @@ def _resolve_teacher_name(original_teacher: str, subject: str) -> str:
 
 
 def _get_dates() -> tuple[str, str]:
-    """Определяет даты для парсинга в API университета"""
+    """Возвращает период запроса к API колледжа: с понедельника текущей недели на две недели вперёд."""
 
     now = datetime.now(TZ)
     start_dt = datetime(

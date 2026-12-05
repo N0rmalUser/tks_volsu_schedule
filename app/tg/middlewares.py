@@ -62,7 +62,7 @@ class SessionMiddleware(BaseMiddleware):
 
 
 class CallbackTelegramErrorsMiddleware(BaseMiddleware):
-    """Мидлварь, обрабатывающая ошибки, возникающие при отправке колбеков в телеграмме"""
+    """Мидлварь, обрабатывающая ошибки, возникающие при ответе на колбэки в Telegram"""
 
     async def __call__(
         self,

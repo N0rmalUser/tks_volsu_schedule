@@ -33,7 +33,7 @@ def teacher_menu() -> ReplyKeyboardMarkup:
 
 
 def get_teachers() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру с преподавателями, указанными в конфиге."""
+    """Возвращает клавиатуру выбора преподавателя."""
 
     builder = InlineKeyboardBuilder()
     for teacher in sorted(config.teachers, key=str):
@@ -49,7 +49,7 @@ def get_teachers() -> InlineKeyboardMarkup:
 
 
 def get_groups() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру с группами, указанными в конфиге."""
+    """Возвращает клавиатуру выбора группы."""
 
     builder = InlineKeyboardBuilder()
     counter = 0
@@ -73,7 +73,7 @@ def get_groups() -> InlineKeyboardMarkup:
 
 
 def get_rooms() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру с аудиториями, указанными в конфиге."""
+    """Возвращает клавиатуру выбора аудитории."""
 
     builder = InlineKeyboardBuilder()
     for room in config.rooms:
@@ -88,8 +88,8 @@ def get_rooms() -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
-async def get_default_teachers() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру с преподавателями, указанными в конфиге."""
+def get_default_teachers() -> InlineKeyboardMarkup:
+    """Возвращает клавиатуру выбора преподавателя по умолчанию, включая сотрудников-студентов."""
 
     builder = InlineKeyboardBuilder()
     for teacher in config.all_personal:
@@ -109,7 +109,7 @@ async def get_default_teachers() -> InlineKeyboardMarkup:
 
 
 def get_default_groups() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру с группами, указанными в конфиге."""
+    """Возвращает клавиатуру выбора группы по умолчанию."""
 
     builder = InlineKeyboardBuilder()
     counter = 0
@@ -186,7 +186,7 @@ def get_days(keyboard: Keyboard, week: WeekType, day: int, value: int) -> Inline
 
 
 def get_sheets(user_role: UserRole) -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру с днями недели и кнопкой смены недели."""
+    """Возвращает клавиатуру выбора типа расписания для скачивания."""
 
     builder = InlineKeyboardBuilder()
     builder.button(

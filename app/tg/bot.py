@@ -22,7 +22,7 @@ log = structlog.get_logger()
 
 
 async def main() -> None:
-    """Функция запуска бота. Удаляет веб хуки и стартует polling."""
+    """Функция запуска бота. Удаляет вебхуки и запускает polling."""
 
     setup_logging()
     await init_keyboard_data()
