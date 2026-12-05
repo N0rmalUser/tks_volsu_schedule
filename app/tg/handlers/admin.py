@@ -1,7 +1,9 @@
 import asyncio
 import logging
+from pathlib import Path
 
 from aiogram import F, Router
+from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.filters import Command, CommandObject
 from aiogram.types import Message
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -155,18 +157,25 @@ async def send_collected_messages(msg: Message) -> None:
 async def topic_message_handler(msg: Message, session: AsyncSession) -> None:
     """Отправляет сообщение в личный топик пользователя"""
 
-    if msg.from_user.is_bot:
-        return
-
     if msg.text and (msg.text.startswith("/") or msg.text.startswith(".")):
         await msg.answer("Нет такой команды, но я тебя спас, не бойся")
         return
 
-    if msg.message_thread_id:
-        service = await UserService.from_tg_topic(session, tg_topic_id=msg.message_thread_id)
-        user_id = await service.get_user_id()
+    if not msg.message_thread_id:
+        return
+
+    service = await UserService.from_tg_topic(session, tg_topic_id=msg.message_thread_id)
+    if service is None:
+        return
+
+    try:
         await msg.bot.copy_message(
-            chat_id=user_id,
+            chat_id=await service.get_user_id(),
             from_chat_id=msg.chat.id,
             message_id=msg.message_id,
         )
+    except TelegramForbiddenError:
+        await msg.reply("Не удалось отправить: пользователь заблокировал бота")
+    except TelegramAPIError:
+        log.exception("admin.copy_message_failed")
+        await msg.reply("Не удалось отправить сообщение пользователю")
