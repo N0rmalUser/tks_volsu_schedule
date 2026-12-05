@@ -82,8 +82,10 @@ class UserService:
 
     async def set_default_id(
         self,
-        target_id: int,
+        target_id: int | None,
     ) -> None:
+        """Устанавливает преподавателя или группу по умолчанию. None сбрасывает выбор."""
+
         if self.user.role == UserRole.TEACHER:
             await self.repo.update(
                 user=self.user,
