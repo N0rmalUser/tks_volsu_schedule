@@ -3,6 +3,7 @@ from pathlib import Path
 
 import structlog
 from aiogram import F, Router
+from aiogram.enums import ParseMode
 from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.filters import Command, CommandObject
 from aiogram.types import Message
@@ -23,6 +24,19 @@ log = structlog.get_logger()
 
 
 ADMIN_CHAT = ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id)
+TRACK_ARGS = {"start", "stop", "status"}
+
+async def _get_topic_user(msg: Message, session: AsyncSession) -> UserService | None:
+    """Возвращает пользователя, которому принадлежит топик, или отвечает админу, почему его нет."""
+
+    if not msg.message_thread_id:
+        await msg.answer("Команда работает только в топике пользователя")
+        return None
+
+    service = await UserService.from_tg_topic(session, tg_topic_id=msg.message_thread_id)
+    if service is None:
+        await msg.answer("Этот топик не привязан ни к одному пользователю")
+    return service
 
 
 @router.message(Command("menu"), ADMIN_CHAT)
@@ -44,7 +58,6 @@ async def university_handler(msg: Message) -> None:
 
 @router.message(Command("college"), ADMIN_CHAT)
 async def college_handler(msg: Message) -> None:
-
     start = await msg.answer("Обновляю расписание колледжа...")
     try:
         await update_college_schedule()
@@ -53,70 +66,50 @@ async def college_handler(msg: Message) -> None:
         log.exception("schedule.college_database_update_failed")
         return
     await start.edit_text("База данных расписания колледжа обновлена")
-    log.info("schedule.college_updated")
 
 
 @router.message(Command("track"), ADMIN_CHAT)
 async def track_command_handler(msg: Message, command: CommandObject, session: AsyncSession) -> None:
-    """Включает/выключает трекинг для пользователя или для всех пользователей."""
+    """Включает, выключает или показывает слежение за пользователем топика."""
 
-    if command.args is None:
-        await msg.answer("Ошибка: не переданы аргументы")
+    action = (command.args or "").strip().lower()
+    if action not in TRACK_ARGS:
+        await msg.answer("Использование: /track start | stop | status")
         return
 
-    command = str(command.args).lower()
-    start = await msg.answer("Подождите...")
+    service = await _get_topic_user(msg, session)
+    if service is None:
+        return
 
-    if start.message_thread_id:
-        service = await UserService.from_tg_topic(session, tg_topic_id=start.message_thread_id)
-        if service:
-            if command == "start":
-                await service.set_tg_tracking(True)
-            elif command == "stop":
-                await service.set_tg_tracking(False)
-            elif command == "status":
-                pass
-            tracked = await service.get_tg_tracking()
-            await start.edit_text(f"Трекинг {'включен' if tracked else 'выключен'}")
+    if action != "status":
+        await service.set_tg_tracking(action == "start")
+
+    await msg.answer(f"Трекинг {'включён' if service.get_tg_tracking() else 'выключен'}")
 
 
 @router.message(Command("info"), ADMIN_CHAT)
 async def info_command_handler(msg: Message, session: AsyncSession) -> None:
     """Присылает информацию о пользователе топика"""
 
-    start = await msg.answer(text="Собираю статистику")
-    if start.message_thread_id:
-        service = await UserService.from_tg_topic(session, tg_topic_id=start.message_thread_id)
-        if not service:
-            return
-        user_id = await service.get_user_id()
-        if user_id:
-            await start.edit_text(
-                text=await user_info(service),
-                parse_mode="HTML",
-            )
+    service = await _get_topic_user(msg, session)
+    if service is not None:
+        await msg.answer(user_info(service), parse_mode=ParseMode.HTML)
 
 
-@router.message(Command("teacher"), ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id))
+@router.message(Command("teacher"), ADMIN_CHAT)
 async def teacher_command_handler(msg: Message, session: AsyncSession) -> None:
-    start = await msg.answer("Изменяю тип пользователя...")
-    if start.message_thread_id:
-        service = await UserService.from_tg_topic(session, tg_topic_id=start.message_thread_id)
-        if not service:
-            return
+    service = await _get_topic_user(msg, session)
+    if service is not None:
         await service.set_user_role(UserRole.TEACHER)
-        await start.edit_text("Тип пользователя изменён на `teacher`")
+        await msg.answer("Тип пользователя изменён на <code>teacher</code>", parse_mode=ParseMode.HTML)
 
 
 @router.message(Command("student"), ADMIN_CHAT)
 async def student_command_handler(msg: Message, session: AsyncSession) -> None:
-    start = await msg.answer("Изменяю тип пользователя...")
-    if start.message_thread_id:
-        service = await UserService.from_tg_topic(session, tg_topic_id=start.message_thread_id)
-        if not service:
-            return
+    service = await _get_topic_user(msg, session)
+    if service is not None:
         await service.set_user_role(UserRole.STUDENT)
-        await start.edit_text("Тип пользователя изменён на `student`")
+        await msg.answer("Тип пользователя изменён на <code>student</code>", parse_mode=ParseMode.HTML)
 
 
 @router.message(F.document, ADMIN_CHAT)
