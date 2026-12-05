@@ -1,7 +1,7 @@
 import asyncio
-import logging
 from pathlib import Path
 
+import structlog
 from aiogram import F, Router
 from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.filters import Command, CommandObject
@@ -19,7 +19,7 @@ from app.tg.markups import admin as kb
 
 
 router = Router()
-log = logging.getLogger(__name__)
+log = structlog.get_logger()
 
 
 ADMIN_CHAT = ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id)
