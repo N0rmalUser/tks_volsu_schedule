@@ -1,6 +1,89 @@
 # CHANGELOG
 
 
+## v1.2.0 (2026-12-05)
+
+### Bug Fixes
+
+- Актуализирован README.md
+  ([`95b94e2`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/95b94e292de95d2b2170308a180faa2ba4f5aedb))
+
+- Актуализирована версия ruff
+  ([`e832b73`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/e832b735025a478cd2539ec852858dbfa9a492e9))
+
+- Добавлена проверка существования в базе данных преподавателей и групп, указанных в конфиге
+  ([`7cf1f5f`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/7cf1f5f7dcc59e6b4c64085a369feba4bc197c79))
+
+- Добавлены исключения для отправки сообщений пользователям, заблокировавшим бота
+  ([`8128f0b`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/8128f0bbc37caab088f160f73052f84ee5e5390f))
+
+- Добавлены хэндлеры для ранее не отлавливаемых колбэков
+  ([`85f0dfc`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/85f0dfc3678a49f0e130b047bb7fc42f98f5edef))
+
+- Исправлен неправильный парсинг групп по-умолчанию для клавиатуры
+  ([`df7de7d`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/df7de7d1518d28f74f0f8e2d98e5895d76f35d9b))
+
+- Исправлен неправильный тип данных default id
+  ([`31df065`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/31df065cebe33daf1f0314a89b8d08c15b9a4261))
+
+- Исправлен принцип получения текущего дня недели и типа недели в зависимости от её номера в году
+  ([`60f4daf`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/60f4dafd1aeeadc4e36d04d923f1e58996a540b9))
+
+- Исправление зависимостей
+  ([`d9d5c11`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/d9d5c1135081830021edc2880816946d242677c0))
+
+- Исправление логирования
+  ([`adb8f20`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/adb8f2048a5c0cc53fb387ba800ad891bde7009f))
+
+- Исправление логирования
+  ([`3cd8e08`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/3cd8e08a9b9eadca69d6b9916c406134453a2d0b))
+
+- Исправлено изменение default id
+  ([`f7d2d23`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/f7d2d23dc246da3de89c93be2867d443df2166cd))
+
+- Исправлено неверное название переменной в .env
+  ([`2048c05`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/2048c055d50b96679728a52feb17a72d0e171df6))
+
+- Исправлены мелкие недочёты
+  ([`bdbfe68`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/bdbfe683cb42ef7001798eb936968069b5997640))
+
+- Исправлены недочёты в мидлварях
+  ([`822103a`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/822103a8b5847ae52e03beee256fbbc6872dbe5d))
+
+- Теперь в телеграмм группу можно прислать только файл .docx
+  ([`ef849d0`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/ef849d03699707f0bf33b4eb9437112042b8231d))
+
+- Убрано дублирование и мелкие изменения
+  ([`948efde`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/948efde7084a0d15ee3d32022cd24e4cd0fa47af))
+
+- Удалена зачистка базы данных перед парсингом нового расписания, теперь сначала проверяется
+  правильность нового
+  ([`6deda29`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/6deda29048a033f1d6f9a195e6582eab70ce0f39))
+
+- Удалены не использующиеся конструкции
+  ([`4bf6825`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/4bf6825f6064c6d1c58bb02f215fe18ec39ecb6d))
+
+- Удалены неиспользующиеся конструкции
+  ([`4a6e749`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/4a6e749d25064e77d4466e0884a9da8f82830a14))
+
+- Улучшены/добавлены докстринги
+  ([`cd1ac02`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/cd1ac024dd87db03fac30643a1c52747698ff008))
+
+- Упрощён код фильтров
+  ([`2f59278`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/2f592783d786e83ae2e3d31f081a3f8bebfd8e93))
+
+- Фильтр вынесен отдельно
+  ([`7e8e05b`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/7e8e05bbac3be3e5cf8af607599603dd2fbd66fc))
+
+### Features
+
+- Добавлен выбор преподавателя и группы по-умолчанию в vk
+  ([`40dee78`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/40dee78f163fd578f88e5a52927f8efe65ef458e))
+
+- Добавлена смена роли пользователя в vk
+  ([`ec12971`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/ec129714e7349d60e53e602bc85b0317adce7b83))
+
+
 ## v1.1.1 (2026-10-29)
 
 ### Bug Fixes
