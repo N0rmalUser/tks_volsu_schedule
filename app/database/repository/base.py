@@ -24,6 +24,3 @@ class BaseRepository:
         if not entities:
             return
         self.session.add_all(entities)
-
-    async def delete_all(self, model: type[T]) -> None:
-        await self.session.execute(delete(model))

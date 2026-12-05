@@ -35,15 +35,3 @@ class ScheduleEntry(BaseModel):
     room: str | None
     group: str | None
     subgroup: int | None
-
-
-class ScheduleResponse(BaseModel):
-    group: str
-    day_of_week: int
-    week_type: WeekType
-    entries: list[ScheduleEntry]
-
-
-class TeacherEntry(BaseModel):
-    id: int
-    name: str

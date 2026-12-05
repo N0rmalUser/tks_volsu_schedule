@@ -49,7 +49,6 @@ class Config(BaseSettings):
     api_key: str
 
     college_teachers: list[str]
-    college_groups: list[str]
 
     substitute_college: dict[str, list[dict[str, str]]]
 
