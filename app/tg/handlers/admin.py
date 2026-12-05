@@ -26,6 +26,7 @@ log = structlog.get_logger()
 ADMIN_CHAT = ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id)
 TRACK_ARGS = {"start", "stop", "status"}
 
+
 async def _get_topic_user(msg: Message, session: AsyncSession) -> UserService | None:
     """Возвращает пользователя, которому принадлежит топик, или отвечает админу, почему его нет."""
 
