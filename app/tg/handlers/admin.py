@@ -117,37 +117,21 @@ async def student_command_handler(msg: Message, session: AsyncSession) -> None:
         await start.edit_text("Тип пользователя изменён на `student`")
 
 
-@router.message(F.document, ChatTypeIdFilter(chat_type=["group", "supergroup"]))
+@router.message(F.document, ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id))
 async def file_handler(msg: Message) -> None:
-    """Ловит документы и заменяет файл schedule.db, users.db, activities.db на полученные."""
+    """Ловит .docx-файлы с расписанием университета и сохраняет их в папку с расписанием групп."""
 
-    file_name = msg.document.file_name
-    file_map = {
-        ".docx": {
-            "path": GROUPS_SCHEDULE_PATH,
-            "message": file_name,
-        },
-    }
+    file_name = Path(msg.document.file_name or "").name
 
-    key = next((key for key in file_map if key in file_name), None)
+    if not hasattr(msg.bot, "collected_messages"):
+        msg.bot.collected_messages = []
+
     try:
-        if key:
-            file_id = msg.document.file_id
-            file_info = await msg.bot.get_file(file_id)
-            downloaded_file = await msg.bot.download_file(file_info.file_path)
-
-            file_path = file_map[key]["path"] / file_name
-
-            with file_path.open("wb") as new_file:
-                new_file.write(downloaded_file.read())
-
-            if not hasattr(msg.bot, "collected_messages"):
-                msg.bot.collected_messages = []
-
-            msg.bot.collected_messages.append(file_map[key]["message"])
+        if file_name and Path(file_name).suffix.lower() == ".docx":
+            GROUPS_SCHEDULE_PATH.mkdir(parents=True, exist_ok=True)
+            await msg.bot.download(msg.document, destination=GROUPS_SCHEDULE_PATH / file_name)
+            msg.bot.collected_messages.append(file_name)
         else:
-            if not hasattr(msg.bot, "collected_messages"):
-                msg.bot.collected_messages = []
             msg.bot.collected_messages.append(f"Файл {file_name} нельзя заменить")
 
         if hasattr(msg.bot, "send_message_task"):
