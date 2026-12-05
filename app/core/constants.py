@@ -77,11 +77,6 @@ LESSONS: tuple[LessonTime, ...] = (
 
 LESSON_BY_START_TIME: dict[time, int] = {lesson.start: lesson.number for lesson in LESSONS}
 
-WEEK_MAP = {
-    1: WeekType.ODD,
-    2: WeekType.EVEN,
-}
-
 WEEK_TYPE_MAP = {
     "both": WeekType.EVERY,
     "numerator": WeekType.ODD,

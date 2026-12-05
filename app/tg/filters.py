@@ -1,8 +1,6 @@
 from aiogram import MagicFilter, types
 from aiogram.filters import BaseFilter
 
-from app.core.config import config
-
 
 class ChatTypeIdFilter(BaseFilter):
     """Фильтр, проверяющий тип чата и id, если указан, и возвращающий True или False"""
