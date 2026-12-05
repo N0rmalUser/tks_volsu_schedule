@@ -7,6 +7,8 @@ from app.core.enums import Keyboard as ScheduleTarget, WeekType
 
 
 TEACHERS_PER_PAGE = 8
+# Меньше на одну строку: остаётся место под кнопку «Очистить».
+DEFAULT_TEACHERS_PER_PAGE = 6
 
 
 def group_menu() -> str:
@@ -83,15 +85,25 @@ def rooms() -> str:
     return keyboard.get_json()
 
 
-def teachers(page: int = 0) -> str:
+def teachers(page: int = 0, *, default: bool = False) -> str:
+    """Клавиатура выбора преподавателя с пагинацией.
+
+    В режиме default (команда /default) показываются все сотрудники, включая сотрудников-студентов,
+    а внизу добавляется кнопка «Очистить». Чтобы уложиться в лимит VK в 10 кнопок, на странице меньше преподавателей.
+    """
+
     keyboard = Keyboard(inline=True)
-    all_teachers = sorted(config.teachers)
-    start = page * TEACHERS_PER_PAGE
-    end = start + TEACHERS_PER_PAGE
+    all_teachers = config.all_personal if default else sorted(config.teachers)
+    per_page = DEFAULT_TEACHERS_PER_PAGE if default else TEACHERS_PER_PAGE
+    action = "default_teacher" if default else "teacher"
+    page_action = "default_teachers_page" if default else "teachers_page"
+
+    start = page * per_page
+    end = start + per_page
 
     for i, teacher in enumerate(all_teachers[start:end], start=1):
         keyboard.add(
-            Callback(label=teacher, payload={"action": "teacher", "value": keyboard_data.teacher_ids[teacher]}),
+            Callback(label=teacher, payload={"action": action, "value": keyboard_data.teacher_ids[teacher]}),
         )
         if i % 2 == 0:
             keyboard.row()
@@ -99,10 +111,17 @@ def teachers(page: int = 0) -> str:
     keyboard.row()
 
     if page > 0:
-        keyboard.add(Callback("⬅️ Назад", {"action": "teachers_page", "page": page - 1}))
+        keyboard.add(Callback("⬅️ Назад", {"action": page_action, "page": page - 1}))
 
     if end < len(all_teachers):
-        keyboard.add(Callback("Вперёд ➡️", {"action": "teachers_page", "page": page + 1}))
+        keyboard.add(Callback("Вперёд ➡️", {"action": page_action, "page": page + 1}))
+
+    if default:
+        keyboard.row()
+        keyboard.add(
+            Callback("Очистить", {"action": "default_teacher", "value": 0}),
+            color=KeyboardButtonColor.NEGATIVE,
+        )
 
     return keyboard.get_json()
 
@@ -121,24 +140,35 @@ def get_directions_from_groups() -> list[str]:
     return list(dict.fromkeys(direction for direction in directions_list if direction))
 
 
-def directions() -> str:
+def directions(*, default: bool = False) -> str:
+    """Клавиатура выбора направления. В режиме default внизу добавляется кнопка «Очистить»."""
+
     keyboard = Keyboard(inline=True)
+    action = "default_direction" if default else "select_direction"
 
     for i, direction in enumerate(get_directions_from_groups(), start=1):
         keyboard.add(
             Callback(
                 label=direction,
-                payload={"action": "select_direction", "direction": direction},
+                payload={"action": action, "direction": direction},
             ),
         )
         if i % 3 == 0:
             keyboard.row()
 
+    if default:
+        keyboard.row()
+        keyboard.add(
+            Callback("Очистить", {"action": "default_group", "value": 0}),
+            color=KeyboardButtonColor.NEGATIVE,
+        )
+
     return keyboard.get_json()
 
 
-def groups(direction: str) -> str:
+def groups(direction: str, *, default: bool = False) -> str:
     keyboard = Keyboard(inline=True)
+    action = "default_group" if default else "group"
 
     for group in config.groups:
         if group == "-" or get_direction(group) != direction:
@@ -151,7 +181,7 @@ def groups(direction: str) -> str:
         keyboard.add(
             Callback(
                 label=group,
-                payload={"action": "group", "value": keyboard_data.group_ids[group]},
+                payload={"action": action, "value": keyboard_data.group_ids[group]},
             ),
         )
 

@@ -17,6 +17,7 @@ HELP_TEXT = """
 Кнопка «Расписание на сегодня» показывает расписание на сегодня для выбранной группы или преподавателя.
 Кнопки «Группы» и «Преподаватели» (а у преподавателей ещё и «Кабинеты») открывают соответствующие меню выбора.
 Из-за ограничения VK в 10 кнопок список преподавателей разбит на страницы, а группы — по направлениям.
+Команда /default задаёт группу или преподавателя по умолчанию.
 
 ✅ показывает выбранную неделю, для смены недели нажмите кнопку с ➡️
 """
@@ -37,6 +38,21 @@ async def start_handler(msg: Message) -> None:
 async def help_handler(msg: Message) -> None:
     log.info("command.help")
     await msg.answer(HELP_TEXT)
+
+
+@router.message(command="default")
+async def default_handler(msg: Message) -> None:
+    """Предлагает выбрать преподавателя или группу по умолчанию."""
+
+    log.info("command.default")
+    async with session_scope() as session:
+        service = await UserService.create(session, Platform.VK, msg.from_id)
+        is_teacher = service.get_user_role() == UserRole.TEACHER
+
+    await msg.answer(
+        "Выберите себя из списка",
+        keyboard=teachers(default=True) if is_teacher else directions(default=True),
+    )
 
 
 @router.message(text="Расписание на сегодня")

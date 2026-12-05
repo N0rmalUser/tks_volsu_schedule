@@ -4,6 +4,7 @@ from vkbottle.bot import BotLabeler, MessageEvent
 from app.common.utils import get_schedule, get_today
 from app.core.enums import Keyboard, Platform, WeekType
 from app.database.session import session_scope
+from app.services.schedule import ScheduleService
 from app.services.user import UserService
 from app.vk.markups import days, groups, teachers
 
@@ -34,6 +35,44 @@ async def select_direction_handler(event: MessageEvent) -> None:
     direction = event.payload["direction"]
 
     await event.edit_message(message=f"Выберите группу {direction}", keyboard=groups(direction))
+    await event.send_empty_answer()
+
+
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "default_teachers_page"})
+async def default_teachers_page(event: MessageEvent) -> None:
+    await event.edit_message(message="Выберите себя из списка", keyboard=teachers(event.payload["page"], default=True))
+    await event.send_empty_answer()
+
+
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "default_direction"})
+async def default_direction_handler(event: MessageEvent) -> None:
+    direction = event.payload["direction"]
+
+    await event.edit_message(message=f"Выберите группу {direction}", keyboard=groups(direction, default=True))
+    await event.send_empty_answer()
+
+
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "default_teacher"})
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "default_group"})
+async def default_handler(event: MessageEvent) -> None:
+    """Устанавливает или сбрасывает (value=0) преподавателя или группу по умолчанию."""
+
+    target = "teacher" if event.payload["action"] == "default_teacher" else "group"
+    value = int(event.payload["value"])
+    log.info("settings.default_changed", target=target, target_id=value)
+
+    async with session_scope() as session:
+        service = await UserService.create(session, Platform.VK, event.user_id)
+        await service.set_default_id(value or None)
+
+    if not value:
+        text = "Выбор по умолчанию удалён"
+    elif target == "teacher":
+        text = f"Преподаватель по умолчанию изменён на {await ScheduleService().get_teacher_name(value)}"
+    else:
+        text = f"Группа по умолчанию изменена на {await ScheduleService().get_group_name(value)}"
+
+    await event.edit_message(message=text)
     await event.send_empty_answer()
 
 
