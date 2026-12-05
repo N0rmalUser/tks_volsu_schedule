@@ -3,10 +3,10 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import structlog
-from aiohttp import ClientError, ClientSession, ClientTimeout
+from aiohttp import ClientError, ClientSession
 
 from app.core.config import config
-from app.core.constants import LESSON_LABELS_NAMES, TZ, WEEK_TYPE_MAP
+from app.core.constants import HEADERS, LESSON_LABELS_NAMES, REQUEST_TIMEOUT, TZ, WEEK_TYPE_MAP
 from app.core.enums import WeekType
 from app.schemas.schedule import ScheduleRow
 
@@ -115,15 +115,14 @@ def _extract_schedule_rows(teacher_data: dict[str, Any]) -> list[ScheduleRow]:
 async def _fetch_teacher_schedule(session: ClientSession, params: dict[str, str]) -> dict | None:
     """Выполняет HTTP запрос к API для получения расписания преподавателя."""
 
-    headers = {"X-API-Key": config.api_key}
     teacher_last_name = params.get("lastName", "Unknown")
 
     try:
         async with session.get(
             config.api_url,
-            headers=headers,
+            headers=HEADERS,
             params=params,
-            timeout=ClientTimeout(total=10),
+            timeout=REQUEST_TIMEOUT,
         ) as response:
             response.raise_for_status()
             return await response.json()

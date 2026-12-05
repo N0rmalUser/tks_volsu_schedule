@@ -47,7 +47,7 @@ async def day_handler(callback: CallbackQuery, callback_data: DayCallbackFactory
     групп и аудиторий."""
 
     value: int = callback_data.value
-    week: WeekType = callback_data.week
+    week: WeekType = callback_data.week or WeekType.ODD
     day: int = callback_data.day
     keyboard: Keyboard = callback_data.keyboard
     log.info(
@@ -57,9 +57,6 @@ async def day_handler(callback: CallbackQuery, callback_data: DayCallbackFactory
         week=week,
         day=day,
     )
-
-    if callback_data.action == "week":
-        week: WeekType = WeekType.ODD if callback_data.week != WeekType.EVEN else WeekType.EVEN
 
     text = await get_schedule(
         target=keyboard,

@@ -1,18 +1,16 @@
-from typing import TypeVar
+from collections.abc import Collection, Sequence
 
-from sqlalchemy import Sequence, delete, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import DeclarativeBase
 
-
-T = TypeVar("T", bound=DeclarativeBase)
+from app.database.base import Base
 
 
 class BaseRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def get_by_names(self, model: type[T], names: Sequence[str]) -> list[T]:
+    async def get_by_names[T: Base](self, model: type[T], names: Collection[str]) -> list[T]:
         if not names:
             return []
 
@@ -20,7 +18,7 @@ class BaseRepository:
 
         return list(result.all())
 
-    async def add_many(self, entities: Sequence) -> None:
+    async def add_many(self, entities: Sequence[Base]) -> None:
         if not entities:
             return
         self.session.add_all(entities)
