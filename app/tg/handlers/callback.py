@@ -157,12 +157,14 @@ async def default_teacher_handler(
         target="teacher",
         target_id=value,
     )
-    if value is None:
+    service = await UserService.create(session, Platform.TELEGRAM, callback.from_user.id)
+
+    if not value:
+        await service.set_default_id(None)
         await callback.message.edit_text("Выбор по умолчанию удалён")
         await callback.answer()
         return
 
-    service = await UserService.create(session, Platform.TELEGRAM, callback.from_user.id)
     await service.set_default_id(value)
     await callback.message.edit_text(
         f"Преподаватель по умолчанию изменён на {await ScheduleService().get_teacher_name(value)}",
@@ -180,12 +182,13 @@ async def default_group_handler(
         target="group",
         target_id=value,
     )
-    if value is None:
+    service = await UserService.create(session, Platform.TELEGRAM, callback.from_user.id)
+
+    if not value:
+        await service.set_default_id(None)
         await callback.message.edit_text("Выбор по умолчанию удалён")
         await callback.answer()
         return
-
-    service = await UserService.create(session, Platform.TELEGRAM, callback.from_user.id)
 
     await service.set_default_id(value)
     await callback.message.edit_text(
