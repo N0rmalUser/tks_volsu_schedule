@@ -1,5 +1,3 @@
-from typing import cast
-
 from app.core.config import config
 from app.core.enums import GroupType, WeekType
 from app.database.models import Group, Room, Schedule, Subject, Teacher
@@ -147,10 +145,10 @@ class ScheduleService:
             directory_repository = DirectoryRepository(session)
             group = await directory_repository.get_group_by_id(group_id)
 
-            if group is None or group.name is None:
+            if group is None:
                 return "Нет такой группы", []
 
-            group_name = cast("str", cast("object", group.name))
+            group_name = group.name
 
             schedules = await schedule_repository.get_group_schedule(
                 group_id=group_id,
@@ -187,10 +185,10 @@ class ScheduleService:
             directory_repository = DirectoryRepository(session)
             teacher = await directory_repository.get_teacher_by_id(teacher_id)
 
-            if teacher is None or teacher.name is None:
+            if teacher is None:
                 return "Нет такого преподавателя", []
 
-            teacher_name = cast("str", cast("object", teacher.name))
+            teacher_name = teacher.name
 
             schedules = await schedule_repository.get_teacher_schedule(
                 teacher_id=teacher_id,
@@ -243,10 +241,10 @@ class ScheduleService:
             directory_repository = DirectoryRepository(session)
             room = await directory_repository.get_room_by_id(room_id)
 
-            if room is None or room.name is None:
+            if room is None:
                 return "Нет такой аудитории", []
 
-            room_name = cast("str", cast("object", room.name))
+            room_name = room.name
 
             schedules = await schedule_repository.get_room_schedule(
                 room_id=room_id,
@@ -292,23 +290,26 @@ class ScheduleService:
             day_of_week=day_of_week,
             week=week,
         )
+        own_entries = [(entry, True) for entry in teacher_entries]
         student_group = config.students.get(teacher_name)
 
         if student_group is None:
-            teacher_entries = [(e, True) for e in teacher_entries]
-            return teacher_name, teacher_entries
+            return teacher_name, own_entries
 
         group_name, subgroup = self._parse_student_group(student_group)
-        group_ids = await self.get_group_ids([group_name])
+        group_id = (await self.get_group_ids([group_name])).get(group_name)
+
+        if group_id is None:
+            return teacher_name, own_entries
 
         _, group_entries = await self.get_group_schedule(
-            group_id=int(group_ids[group_name]),
+            group_id=group_id,
             subgroup=subgroup,
             day_of_week=day_of_week,
             week=week,
         )
 
-        entries = [(entry, True) for entry in teacher_entries] + [(entry, False) for entry in group_entries]
+        entries = own_entries + [(entry, False) for entry in group_entries]
 
         entries.sort(
             key=lambda x: (
@@ -320,7 +321,7 @@ class ScheduleService:
 
     async def get_teacher_ids(
         self,
-        teacher_names: list[str] = config.all_personal,
+        teacher_names: list[str],
     ) -> dict[str, int]:
         async with session_scope() as session:
             directory_repository = DirectoryRepository(session)
@@ -334,9 +335,9 @@ class ScheduleService:
         async with session_scope() as session:
             directory_repository = DirectoryRepository(session)
             teacher = await directory_repository.get_teacher_by_id(teacher_id)
-            if teacher is None or teacher.name is None:
+            if teacher is None:
                 return "Такого преподавателя не существует"
-            return cast("str", cast("object", teacher.name))
+            return teacher.name
 
     async def get_group_ids(self, group_names: list[str]) -> dict[str, int]:
         async with session_scope() as session:
@@ -348,9 +349,9 @@ class ScheduleService:
         async with session_scope() as session:
             directory_repository = DirectoryRepository(session)
             group = await directory_repository.get_group_by_id(group_id)
-            if group is None or group.name is None:
+            if group is None:
                 return "Такой группы не существует"
-            return cast("str", cast("object", group.name))
+            return group.name
 
     async def get_room_ids(self, room_names: list[str]) -> dict[str, int]:
         async with session_scope() as session:
@@ -362,6 +363,6 @@ class ScheduleService:
         async with session_scope() as session:
             directory_repository = DirectoryRepository(session)
             room = await directory_repository.get_room_by_id(room_id)
-            if room is None or room.name is None:
+            if room is None:
                 return "Такой аудитории не существует"
-            return cast("str", cast("object", room.name))
+            return room.name

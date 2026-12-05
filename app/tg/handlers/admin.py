@@ -164,7 +164,7 @@ async def topic_message_handler(msg: Message, session: AsyncSession) -> None:
 
     try:
         await msg.bot.copy_message(
-            chat_id=await service.get_user_id(),
+            chat_id=service.get_user_id(),
             from_chat_id=msg.chat.id,
             message_id=msg.message_id,
         )

@@ -20,7 +20,7 @@ async def user_blocked_bot(event: ChatMemberUpdated, session: AsyncSession) -> N
     log.info("user.bot_blocked")
     service = await UserService.create(session, Platform.TELEGRAM, event.from_user.id)
     await service.set_bot_blocked(True)
-    topic_id = await service.get_tg_topic_id()
+    topic_id = service.get_tg_topic_id()
 
     await event.bot.send_message(
         config.admin_chat_id,
@@ -36,7 +36,7 @@ async def user_unblocked_bot(event: ChatMemberUpdated, session: AsyncSession) ->
     service = await UserService.create(session, Platform.TELEGRAM, event.from_user.id)
 
     await service.set_bot_blocked(False)
-    topic_id = await service.get_tg_topic_id()
+    topic_id = service.get_tg_topic_id()
 
     await event.bot.send_message(
         config.admin_chat_id,

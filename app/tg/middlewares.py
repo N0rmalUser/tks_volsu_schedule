@@ -98,8 +98,8 @@ class TrackingMiddleware(BaseMiddleware):
         session: AsyncSession = data["session"]
         service = await UserService.create(session, Platform.TELEGRAM, user_id)
 
-        if await service.get_tg_tracking():
-            await self._notify_admin(event, await service.get_tg_topic_id())
+        if service.get_tg_tracking():
+            await self._notify_admin(event, service.get_tg_topic_id())
 
         return await handler(event, data)
 

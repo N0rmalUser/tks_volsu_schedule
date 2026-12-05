@@ -12,209 +12,80 @@ router = BotLabeler()
 log = structlog.get_logger()
 
 
-@router.raw_event(
-    "message_event",
-    dataclass=MessageEvent,
-    payload_contains={"action": "teachers_page"},
-)
-async def teachers_page(event: MessageEvent) -> None:
-    page = event.payload["page"]
+async def _show_schedule(event: MessageEvent, *, keyboard: Keyboard, day: int, week: WeekType, value: int) -> None:
+    """Заменяет сообщение расписанием и клавиатурой дней, затем снимает индикатор загрузки с кнопки."""
 
-    await event.ctx_api.messages.edit(
-        peer_id=event.peer_id,
-        conversation_message_id=event.conversation_message_id,
-        keyboard=teachers(page),
-        message="Выберите преподавателя",
+    text = await get_schedule(target=keyboard, day=day, week=week, value=value)
+    await event.edit_message(
+        message=text,
+        keyboard=days(keyboard, day, week, value),
     )
+    await event.send_empty_answer()
 
 
-@router.raw_event(
-    "message_event",
-    dataclass=MessageEvent,
-    payload_contains={"action": "select_direction"},
-)
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "teachers_page"})
+async def teachers_page(event: MessageEvent) -> None:
+    await event.edit_message(message="Выберите преподавателя", keyboard=teachers(event.payload["page"]))
+    await event.send_empty_answer()
+
+
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "select_direction"})
 async def select_direction_handler(event: MessageEvent) -> None:
     direction = event.payload["direction"]
 
-    await event.ctx_api.messages.edit(
-        peer_id=event.peer_id,
-        conversation_message_id=event.conversation_message_id,
-        keyboard=groups(direction),
-        message=f"Выберите группу {direction}",
-    )
+    await event.edit_message(message=f"Выберите группу {direction}", keyboard=groups(direction))
+    await event.send_empty_answer()
 
 
-@router.raw_event(
-    "message_event",
-    dataclass=MessageEvent,
-    payload_contains={"action": "teacher"},
-)
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "teacher"})
 async def teacher_handler(event: MessageEvent) -> None:
     day, week = get_today()
-    value = event.payload.get("value")
+    value = int(event.payload["value"])
 
     async with session_scope() as session:
-        service = await UserService.create(session, Platform.VK, event.peer_id)
-
+        service = await UserService.create(session, Platform.VK, event.user_id)
         await service.set_teacher(value)
-        keyboard = Keyboard.TEACHER
 
-    log.info(
-        "schedule.target_selected",
-        target="teacher",
-        day=day,
-        week=week,
-        value=value,
-    )
-    text = await get_schedule(
-        target=keyboard,
-        day=day,
-        week=week,
-        value=value,
-    )
-    await event.ctx_api.messages.edit(
-        peer_id=event.peer_id,
-        conversation_message_id=event.conversation_message_id,
-        keyboard=days(keyboard, day, week, value),
-        message=text,
-    )
+    log.info("schedule.target_selected", target="teacher", day=day, week=week, value=value)
+    await _show_schedule(event, keyboard=Keyboard.TEACHER, day=day, week=week, value=value)
 
 
-@router.raw_event(
-    "message_event",
-    dataclass=MessageEvent,
-    payload_contains={"action": "group"},
-)
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "group"})
 async def group_handler(event: MessageEvent) -> None:
     day, week = get_today()
-    value = event.payload.get("value")
+    value = int(event.payload["value"])
 
-    log.info(
-        "schedule.target_selected",
-        target="group",
-        day=day,
-        week=week,
-        value=value,
-    )
     async with session_scope() as session:
-        service = await UserService.create(session, Platform.VK, event.peer_id)
-
+        service = await UserService.create(session, Platform.VK, event.user_id)
         await service.set_group(value)
-        keyboard = Keyboard.STUDENT
 
-    text = await get_schedule(
-        target=keyboard,
-        day=day,
-        week=week,
-        value=value,
-    )
-    await event.ctx_api.messages.edit(
-        peer_id=event.peer_id,
-        conversation_message_id=event.conversation_message_id,
-        keyboard=days(keyboard, day, week, value),
-        message=text,
-    )
+    log.info("schedule.target_selected", target="group", day=day, week=week, value=value)
+    await _show_schedule(event, keyboard=Keyboard.STUDENT, day=day, week=week, value=value)
 
 
-@router.raw_event(
-    "message_event",
-    dataclass=MessageEvent,
-    payload_contains={"action": "room"},
-)
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "room"})
 async def room_handler(event: MessageEvent) -> None:
     day, week = get_today()
-    value = event.payload.get("value")
-    keyboard = Keyboard.ROOM
+    value = int(event.payload["value"])
 
-    log.info(
-        "schedule.target_selected",
-        target="room",
-        day=day,
-        week=week,
-        value=value,
-    )
-    text = await get_schedule(
-        target=keyboard,
-        day=day,
-        week=week,
-        value=value,
-    )
-    await event.ctx_api.messages.edit(
-        peer_id=event.peer_id,
-        conversation_message_id=event.conversation_message_id,
-        keyboard=days(keyboard, day, week, value),
-        message=text,
-    )
+    log.info("schedule.target_selected", target="room", day=day, week=week, value=value)
+    await _show_schedule(event, keyboard=Keyboard.ROOM, day=day, week=week, value=value)
 
 
-@router.raw_event(
-    "message_event",
-    dataclass=MessageEvent,
-    payload_contains={"action": "week"},
-)
-async def week_handler(event: MessageEvent) -> None:
-    week: WeekType = WeekType.ODD if event.payload.get("week") != WeekType.EVEN else WeekType.EVEN
-    day = event.payload.get("day")
-    value = event.payload.get("value")
-    keyboard: Keyboard = event.payload.get("keyboard_type")
-
-    log.info(
-        "schedule.view",
-        target=keyboard,
-        target_id=value,
-        week=week,
-        day=day,
-    )
-    text = await get_schedule(
-        target=keyboard,
-        day=day,
-        week=week,
-        value=value,
-    )
-    await event.ctx_api.messages.edit(
-        peer_id=event.peer_id,
-        conversation_message_id=event.conversation_message_id,
-        keyboard=days(keyboard, day, week, value),
-        message=text,
-    )
-
-
-@router.raw_event(
-    "message_event",
-    dataclass=MessageEvent,
-    payload_contains={"action": "day"},
-)
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "week"})
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "day"})
 async def day_handler(event: MessageEvent) -> None:
-    value = event.payload.get("value")
-    day = event.payload.get("day")
-    week = event.payload.get("week")
-    keyboard: Keyboard = event.payload.get("keyboard_type")
+    """Обрабатывает выбор дня недели и переключение числителя/знаменателя."""
 
-    log.info(
-        "schedule.view",
-        target=keyboard,
-        target_id=value,
-        week=week,
-        day=day,
-    )
-    text = await get_schedule(
-        target=keyboard,
-        day=day,
-        week=week,
-        value=value,
-    )
-    await event.ctx_api.messages.edit(
-        peer_id=event.peer_id,
-        conversation_message_id=event.conversation_message_id,
-        keyboard=days(keyboard, day, week, value),
-        message=text,
-    )
+    keyboard = Keyboard(event.payload["keyboard_type"])
+    day = int(event.payload["day"])
+    week = WeekType(event.payload["week"])
+    value = int(event.payload["value"])
+
+    log.info("schedule.view", target=keyboard, target_id=value, week=week, day=day)
+    await _show_schedule(event, keyboard=keyboard, day=day, week=week, value=value)
 
 
-@router.raw_event(
-    "message_event",
-    dataclass=MessageEvent,
-    payload_contains={"action": "ignore"},
-)
+@router.raw_event("message_event", dataclass=MessageEvent, payload_contains={"action": "ignore"})
 async def ignore_handler(event: MessageEvent) -> None:
     await event.show_snackbar("Сейчас эта неделя")

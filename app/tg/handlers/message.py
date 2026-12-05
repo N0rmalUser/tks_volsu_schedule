@@ -1,3 +1,5 @@
+from html import escape
+
 import structlog
 from aiogram import F, Router
 from aiogram.enums import ParseMode
@@ -17,6 +19,31 @@ from app.tg.markups.admin import admin_menu
 router = Router()
 log = structlog.get_logger()
 
+TEACHER_HELP_TEXT = """
+Привет, это бот расписания кафедры ТКС!
+
+Кнопка «Расписание на сегодня» показывает расписание на сегодня для выбранного преподавателя.
+Кнопки «Группы», «Преподаватели» и «Кабинеты» открывают соответствующие меню выбора.
+Команда /default задаёт преподавателя по умолчанию.
+
+✅ показывает выбранную неделю, для смены недели нажмите кнопку с ➡️
+
+Для связи с администратором при ошибках или изменениях в расписании используйте команду /admin и опишите проблему.
+"""
+
+STUDENT_HELP_TEXT = """
+Привет, это бот расписания кафедры ТКС!
+
+Кнопка «Расписание на сегодня» показывает расписание на сегодня для выбранной группы.
+Кнопки «Группы» и «Преподаватели» открывают соответствующие меню выбора.
+Команда /default задаёт группу по умолчанию.
+
+✅ показывает выбранную неделю, для смены недели нажмите кнопку с ➡️
+
+Для связи с администратором при ошибках или изменениях в расписании используйте команду /admin и опишите проблему.
+Донаты принимаются вкусняшками в 1-19М
+"""
+
 
 @router.message(CommandStart(), ChatTypeIdFilter(chat_type=["private"]))
 async def start_handler(msg: Message, session: AsyncSession) -> None:
@@ -25,7 +52,7 @@ async def start_handler(msg: Message, session: AsyncSession) -> None:
     log.info("command.start")
     service = await UserService.create(session, Platform.TELEGRAM, msg.from_user.id)
 
-    topic_id = await service.get_tg_topic_id()
+    topic_id = service.get_tg_topic_id()
     if not topic_id:
         if msg.from_user.username:
             topic_name = f"{msg.from_user.username} {msg.from_user.id}"
@@ -35,11 +62,12 @@ async def start_handler(msg: Message, session: AsyncSession) -> None:
         topic_id = result.message_thread_id
 
         await service.set_tg_topic_id(topic_id=topic_id)
+        username = f"@{msg.from_user.username}" if msg.from_user.username else "нет"
         user_info = (
-            f"Пользователь: <code>{msg.from_user.full_name}</code>\n"
+            f"Пользователь: <code>{escape(msg.from_user.full_name)}</code>\n"
             f"ID: <code>{msg.from_user.id}</code>\n"
-            f"Username: @{msg.from_user.username}\n"
-            f"Тип пользователя: {await service.get_user_role()}"
+            f"Username: {username}\n"
+            f"Тип пользователя: {service.get_user_role()}"
         )
         await msg.bot.send_message(
             config.admin_chat_id,
@@ -50,7 +78,7 @@ async def start_handler(msg: Message, session: AsyncSession) -> None:
         )
         log.info("user.topic_created")
 
-    role: UserRole = await service.get_user_role()
+    role: UserRole = service.get_user_role()
 
     menu = kb.teacher_menu() if role == UserRole.TEACHER else kb.student_menu()
     keyboard = kb.get_teachers() if role == UserRole.TEACHER else kb.get_groups()
@@ -68,35 +96,9 @@ async def help_handler(msg: Message, session: AsyncSession) -> None:
 
     log.info("command.help")
     service = await UserService.create(session, Platform.TELEGRAM, msg.from_user.id)
-    role: UserRole = await service.get_user_role()
+    role: UserRole = service.get_user_role()
 
-    if role == UserRole.TEACHER:
-        await msg.answer(
-            """
-Привет, это бот расписания кафедры ТКС!
-
-Кнопка `Расписание на сегодня` показывает расписание на сегодняшний день для выбранного преподавателя.
-Кнопки `Группы`, `Преподаватели`, `Кабинеты` открывают соответствующие меню выбора.
-
-✅ показывает, что выбрана эта неделя, для изменения недели нужно нажать кнопку с ➡️
-
-Для связи с администратором при возникших ошибках/изменениях в расписании используйте команду /admin и опишите проблему.
-""",
-        )
-    else:
-        await msg.answer(
-            """
-Привет, это бот расписания кафедры ТКС!
-
-Кнопка `Расписание на сегодня` показывает расписание на сегодняшний день для выбранной группы.
-Кнопка `Группы` открывает меню выбора групп
-
-✅ показывает, что выбрана эта неделя, для изменения недели нужно нажать кнопку с ➡️
-
-Для связи с администратором при возникших ошибках/изменениях в расписании используйте команду /admin и опишите проблему.
-Донаты принимаются вкусняшками в 1-19М
-""",
-        )
+    await msg.answer(TEACHER_HELP_TEXT if role == UserRole.TEACHER else STUDENT_HELP_TEXT)
 
 
 @router.message(Command("admin"), ChatTypeIdFilter(chat_type=["private"]))
@@ -107,17 +109,17 @@ async def admin_handler(msg: Message, session: AsyncSession) -> None:
     service = await UserService.create(session, Platform.TELEGRAM, msg.from_user.id)
 
     await service.set_tg_tracking(tracking=True)
-    topic_id = await service.get_tg_topic_id()
+    topic_id = service.get_tg_topic_id()
     await msg.forward(chat_id=config.admin_chat_id, message_thread_id=topic_id)
     await msg.answer("Модератор скоро напишет вам, ожидайте. Пока можете описать проблему.")
 
 
 @router.message(Command("spreadsheets"), ChatTypeIdFilter(chat_type=["private"]))
 async def spreadsheets_handler(msg: Message, session: AsyncSession) -> None:
-    """Обработчик команды /spreadsheets. Присылает пользователю файл с расписанием выбранной группы/преподавателя"""
+    """Обработчик команды /spreadsheets. Предлагает выбрать, расписание какого типа скачать."""
 
     service = await UserService.create(session, Platform.TELEGRAM, msg.from_user.id)
-    role: UserRole = await service.get_user_role()
+    role: UserRole = service.get_user_role()
 
     await msg.answer(
         "Выберите, какой тип расписания вы хотите скачать.",
@@ -127,13 +129,13 @@ async def spreadsheets_handler(msg: Message, session: AsyncSession) -> None:
 
 @router.message(Command("default"), ChatTypeIdFilter(chat_type=["private"]))
 async def default_handler(msg: Message, session: AsyncSession) -> None:
-    """Устанавливает пользователю преподавателя или группу по-умолчанию"""
+    """Устанавливает пользователю преподавателя или группу по умолчанию"""
 
     service = await UserService.create(session, Platform.TELEGRAM, msg.from_user.id)
-    role: UserRole = await service.get_user_role()
+    role: UserRole = service.get_user_role()
 
     if role == UserRole.TEACHER:
-        await msg.answer("Выберите себя из списка", reply_markup=await kb.get_default_teachers())
+        await msg.answer("Выберите себя из списка", reply_markup=kb.get_default_teachers())
     else:
         await msg.answer("Выберите себя из списка", reply_markup=kb.get_default_groups())
 
@@ -142,9 +144,9 @@ async def default_handler(msg: Message, session: AsyncSession) -> None:
 async def schedule_handler(msg: Message, session: AsyncSession) -> None:
 
     service = await UserService.create(session, Platform.TELEGRAM, msg.from_user.id)
-    role: UserRole = await service.get_user_role()
+    role: UserRole = service.get_user_role()
     day, week = get_today()
-    entity_id = await service.get_default_id()
+    entity_id = service.get_default_id()
 
     if not entity_id:
         await msg.answer(
@@ -161,12 +163,8 @@ async def schedule_handler(msg: Message, session: AsyncSession) -> None:
         day=day,
     )
 
-    if role == UserRole.TEACHER:
-        keyboard = Keyboard.TEACHER
-        week_kb = kb.get_days(keyboard=keyboard, week=week, day=day, value=entity_id)
-    else:
-        keyboard = Keyboard.STUDENT
-        week_kb = kb.get_days(keyboard=keyboard, week=week, day=day, value=entity_id)
+    keyboard = Keyboard.TEACHER if role == UserRole.TEACHER else Keyboard.STUDENT
+    week_kb = kb.get_days(keyboard=keyboard, week=week, day=day, value=entity_id)
 
     await msg.answer(
         await get_schedule(
@@ -197,7 +195,7 @@ async def teachers_handler(msg: Message) -> None:
 @router.message(F.text, ChatTypeIdFilter(chat_type=["private"]))
 async def text_handler(msg: Message, session: AsyncSession) -> None:
     service = await UserService.create(session, Platform.TELEGRAM, msg.from_user.id)
-    tracked = await service.get_tg_tracking()
+    tracked = service.get_tg_tracking()
     if not tracked:
         log.warning(
             "unknown_text_received",
@@ -209,7 +207,7 @@ async def text_handler(msg: Message, session: AsyncSession) -> None:
 @router.message(ChatTypeIdFilter(chat_type=["private"]))
 async def other_handler(msg: Message, session: AsyncSession) -> None:
     service = await UserService.create(session, Platform.TELEGRAM, msg.from_user.id)
-    tracked = await service.get_tg_tracking()
+    tracked = service.get_tg_tracking()
     if not tracked:
         log.warning(
             "unsupported_message_type",

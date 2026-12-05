@@ -11,53 +11,42 @@ from app.vk.markups import days, directions, group_menu, rooms, teacher_menu, te
 router = BotLabeler()
 log = structlog.get_logger()
 
+HELP_TEXT = """
+Привет, это бот расписания кафедры ТКС в VK!
+
+Кнопка «Расписание на сегодня» показывает расписание на сегодня для выбранной группы или преподавателя.
+Кнопки «Группы» и «Преподаватели» (а у преподавателей ещё и «Кабинеты») открывают соответствующие меню выбора.
+Из-за ограничения VK в 10 кнопок список преподавателей разбит на страницы, а группы — по направлениям.
+
+✅ показывает выбранную неделю, для смены недели нажмите кнопку с ➡️
+"""
+
 
 @router.message(text=["/start", "Начать"])
-async def start_handler(msg: Message):
+async def start_handler(msg: Message) -> None:
     log.info("command.start")
     async with session_scope() as session:
         service = await UserService.create(session, Platform.VK, msg.from_id)
-        role = await service.get_user_role()
-        if role == UserRole.TEACHER:
-            menu = teacher_menu()
-            keyboard = teachers()
-        else:
-            menu = group_menu()
-            keyboard = directions()
-    await msg.answer(
-        message="Привет!\n",
-        keyboard=menu,
-    )
-    await msg.answer(
-        message="Выбери себя:",
-        keyboard=keyboard,
-    )
+        is_teacher = service.get_user_role() == UserRole.TEACHER
+
+    await msg.answer(message="Привет!\n", keyboard=teacher_menu() if is_teacher else group_menu())
+    await msg.answer(message="Выбери себя:", keyboard=teachers() if is_teacher else directions())
 
 
 @router.message(command="help")
-async def help_handler(msg: Message):
+async def help_handler(msg: Message) -> None:
     log.info("command.help")
-    await msg.answer(
-        """
-Привет, это бот расписания кафедры ТКС в вк!
-
-Кнопка `Расписание на сегодня` показывает расписание на сегодняшний день для выбранного преподавателя.
-Кнопки `Группы`, `Преподаватели`, `Кабинеты` открывают соответствующие меню выбора.
-Из-за ограничения в 10 кнопок, у списка преподавателей добавлены страницы, а у списка групп - разделение по направлениям
-
-✅ показывает, что выбрана эта неделя, для изменения недели нужно нажать кнопку с ➡️
-""",
-    )
+    await msg.answer(HELP_TEXT)
 
 
 @router.message(text="Расписание на сегодня")
-async def schedule_handler(msg: Message):
+async def schedule_handler(msg: Message) -> None:
     async with session_scope() as session:
         service = await UserService.create(session, Platform.VK, msg.from_id)
-        role: UserRole = await service.get_user_role()
+        role = service.get_user_role()
+        entity_id = service.get_default_id()
 
-        day, week = get_today()
-        entity_id = await service.get_default_id()
+    day, week = get_today()
 
     if not entity_id:
         await msg.answer(
@@ -67,34 +56,17 @@ async def schedule_handler(msg: Message):
         )
         return
 
-    log.info(
-        "schedule.view",
-        target=role,
-        target_id=entity_id,
-        week=week,
-        day=day,
-    )
+    log.info("schedule.view", target=role, target_id=entity_id, week=week, day=day)
 
-    if role == UserRole.TEACHER:
-        keyboard = Keyboard.TEACHER
-        week_kb = days(keyboard_type=keyboard, week=week, day=day, value=entity_id)
-    else:
-        keyboard = Keyboard.STUDENT
-        week_kb = days(keyboard_type=keyboard, week=week, day=day, value=entity_id)
-
+    keyboard = Keyboard.TEACHER if role == UserRole.TEACHER else Keyboard.STUDENT
     await msg.answer(
-        await get_schedule(
-            target=keyboard,
-            day=day,
-            week=week,
-            value=entity_id,
-        ),
-        keyboard=week_kb,
+        await get_schedule(target=keyboard, day=day, week=week, value=entity_id),
+        keyboard=days(keyboard_type=keyboard, week=week, day=day, value=entity_id),
     )
 
 
 @router.message(text="Кабинеты")
-async def rooms_handler(msg: Message):
+async def rooms_handler(msg: Message) -> None:
     await msg.answer("Выберите кабинет", keyboard=rooms())
 
 

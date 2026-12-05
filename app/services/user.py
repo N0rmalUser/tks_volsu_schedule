@@ -7,7 +7,7 @@ from app.schemas.user import UserInfo
 
 
 class UserService:
-    def __init__(self, session: AsyncSession, user: User):
+    def __init__(self, session: AsyncSession, user: User) -> None:
         self.session = session
         self.repo = UserRepository(session)
         self.user = user
@@ -35,19 +35,16 @@ class UserService:
 
         return cls(session, user)
 
-    async def get_user_role(self) -> UserRole:
+    def get_user_role(self) -> UserRole:
         return self.user.role
 
-    async def set_user_role(
-        self,
-        role: UserRole,
-    ):
+    async def set_user_role(self, role: UserRole) -> None:
         await self.repo.update(
             user=self.user,
             role=role,
         )
 
-    async def get_tg_topic_id(self) -> int | None:
+    def get_tg_topic_id(self) -> int | None:
         return self.user.tg_topic_id
 
     async def set_tg_topic_id(
@@ -57,13 +54,10 @@ class UserService:
         self.user.tg_topic_id = topic_id
         await self.session.flush()
 
-    async def get_tg_tracking(self) -> bool:
+    def get_tg_tracking(self) -> bool:
         return self.user.tg_tracking
 
-    async def set_tg_tracking(
-        self,
-        tracking: bool,
-    ):
+    async def set_tg_tracking(self, tracking: bool) -> None:
         await self.repo.update(
             user=self.user,
             tg_tracking=tracking,
@@ -71,8 +65,7 @@ class UserService:
 
         await self.session.flush()
 
-    async def get_default_id(self) -> int | None:
-
+    def get_default_id(self) -> int | None:
         if self.user.role == UserRole.TEACHER:
             entity = self.user.default_teacher or self.user.teacher
         else:
@@ -99,25 +92,22 @@ class UserService:
 
         await self.session.flush()
 
-    async def set_teacher(
-        self,
-        teacher_id: int,
-    ):
+    async def set_teacher(self, teacher_id: int) -> None:
         await self.repo.update(
             user=self.user,
             teacher_id=teacher_id,
         )
 
-    async def set_group(self, group_id: int):
+    async def set_group(self, group_id: int) -> None:
         await self.repo.update(
             user=self.user,
             group_id=group_id,
         )
 
-    async def get_user_id(self) -> int:
+    def get_user_id(self) -> int:
         return self.user.platform_user_id
 
-    async def get_id(self) -> int:
+    def get_id(self) -> int:
         return self.user.id
 
     async def set_bot_blocked(self, blocked: bool) -> None:
@@ -127,7 +117,7 @@ class UserService:
         )
         await self.session.flush()
 
-    async def get_user_info(self) -> UserInfo:
+    def get_user_info(self) -> UserInfo:
         group = self.user.group
         teacher = self.user.teacher
         group_name = group.name if group else None
