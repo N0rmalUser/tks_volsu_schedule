@@ -20,9 +20,9 @@ GROUPS_SCHEDULE_PATH = DATA_PATH / "groups"
 TEACHERS_SHEETS_PATH = DATA_PATH / "teachers"
 ROOMS_SHEETS_PATH = DATA_PATH / "rooms"
 
-PLOT_PATH = DATA_PATH / "plot"
-
-TIME_SYMBOLS = {(8, "🕣"), (10, "🕙"), (12, "🕛"), (13, "🕜"), (15, "🕞"), (17, "🕔"), (18, "🕡")}
+# Эмодзи часов по часу начала пары.
+TIME_SYMBOLS = {8: "🕣", 10: "🕙", 12: "🕛", 13: "🕜", 15: "🕞", 17: "🕔", 18: "🕡"}
+DEFAULT_TIME_SYMBOL = "🕙"
 
 LESSON_LABELS = (
     (("пр", "пр."), "Практика"),
@@ -35,16 +35,6 @@ LESSON_LABELS_NAMES = {
     "lecture": "(Л)",
     "practice": "(Пр)",
     "lab": "(Лаб)",
-}
-
-LESSON_TIME = {
-    1: "08:30-10:00",
-    2: "10:10-11:40",
-    3: "12:00-13:30",
-    4: "13:40-15:10",
-    5: "15:20-16:50",
-    6: "17:00-18:30",
-    7: "18:40-20:10",
 }
 
 DAY_NAMES = {
@@ -76,6 +66,7 @@ LESSONS: tuple[LessonTime, ...] = (
 )
 
 LESSON_BY_START_TIME: dict[time, int] = {lesson.start: lesson.number for lesson in LESSONS}
+LESSON_BY_NUMBER: dict[int, LessonTime] = {lesson.number: lesson for lesson in LESSONS}
 
 WEEK_TYPE_MAP = {
     "both": WeekType.EVERY,
