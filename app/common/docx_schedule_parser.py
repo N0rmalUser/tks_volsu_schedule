@@ -56,7 +56,7 @@ def _parse_info(text: str) -> dict[str, str | list[str] | list[None] | None] | N
 
         if auditorium:
             classroom = re.sub(
-                r"\s*",
+                r"\s+",
                 "",
                 auditorium.group(1),
             )
@@ -64,7 +64,7 @@ def _parse_info(text: str) -> dict[str, str | list[str] | list[None] | None] | N
             classroom = classroom.replace(
                 "Спортивныйзал",
                 "Спортзал ",
-            )
+            ).strip()
 
         rest = re.sub(
             r"Ауд\.?\s*([^,;]+)",
@@ -90,13 +90,9 @@ def _parse_info(text: str) -> dict[str, str | list[str] | list[None] | None] | N
 
     teachers_raw = [t.strip() for t in re.split(r"\s*,\s*", rest) if t.strip()]
 
-    teachers = []
-    for t in teachers_raw:
-        key = next(
-            (k for k, v in config.aliases.items() if v == t),
-            t,
-        )
-        teachers.append(key)
+    correct_names = {wrong: correct for correct, wrong in config.aliases.items()}
+    teachers = [correct_names.get(t, t) for t in teachers_raw]
+
     return {
         "subject": subject,
         "teachers": teachers or [None],
@@ -119,7 +115,7 @@ def _parse_day_and_lesson(row: _Row) -> tuple[int, int]:
         ) from exc
 
     start = row.cells[1].text.strip().split("-", maxsplit=1)[0]
-    start = re.sub(r"\s*", "", start)
+    start = re.sub(r"\s+", "", start)
 
     try:
         hour, minute = map(int, start.split(":"))
