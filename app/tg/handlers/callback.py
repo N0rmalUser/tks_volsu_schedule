@@ -27,6 +27,20 @@ async def ignore_handler(callback: CallbackQuery) -> None:
     await callback.answer("Сейчас эта неделя")
 
 
+@router.callback_query(ChangeCallbackFactory.filter(IgnoreFilter()))
+async def separator_handler(callback: CallbackQuery) -> None:
+    """Сбрасывает нажатия на кнопки-разделители в списках групп."""
+
+    await callback.answer()
+
+
+@router.callback_query(ChangeCallbackFactory.filter(F.action.in_(["teacher_sheet", "group_sheet", "room_sheet"])))
+async def sheet_handler(callback: CallbackQuery) -> None:
+    """Заглушка для выгрузки расписания в таблицы, пока функция не реализована."""
+
+    await callback.answer("Скачивание таблиц пока недоступно", show_alert=True)
+
+
 @router.callback_query(DayCallbackFactory.filter(F.action.in_(["day", "week"])))
 async def day_handler(callback: CallbackQuery, callback_data: DayCallbackFactory) -> None:
     """Функция, обрабатывающая нажатие кнопки дня недели. Отправляет расписание на этот день для преподавателей,
