@@ -159,17 +159,24 @@ async def parse_api_schedule() -> list[ScheduleRow]:
 
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
-    for teacher_name, result in zip(config.college_teachers, results, strict=False):
+    failed_teachers: list[str] = []
+
+    for teacher_name, result in zip(config.college_teachers, results, strict=True):
         if isinstance(result, Exception):
             log.error("Непредвиденное исключение при обработке", teacher=teacher_name, error=str(result))
+            failed_teachers.append(teacher_name)
             continue
 
         if result is None:
             log.error("Не удалось получить расписание", teacher=teacher_name)
+            failed_teachers.append(teacher_name)
             continue
 
         teacher_rows = _extract_schedule_rows(result)
         all_schedule_rows.extend(teacher_rows)
+
+    if failed_teachers:
+        raise RuntimeError(f"Не удалось получить расписание преподавателей: {', '.join(failed_teachers)}")
 
     log.info("Сбор расписания завершен", total_teachers=len(config.college_teachers), total_rows=len(all_schedule_rows))
     return all_schedule_rows
