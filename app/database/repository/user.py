@@ -76,4 +76,4 @@ class UserRepository(BaseRepository):
             if hasattr(user, key):
                 setattr(user, key, value)
             else:
-                raise ValueError("У модели User нет поля %s", key)
+                raise ValueError(f"У модели User нет поля {key}")

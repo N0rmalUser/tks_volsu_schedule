@@ -54,7 +54,8 @@ def _map_class_type(raw_type: str) -> str:
 
     mapped = LESSON_LABELS_NAMES.get(raw_type.lower())
     if not mapped:
-        raise ValueError(f"Неизвестный тип занятия: {raw_type}")
+        log.warning("Неизвестный тип занятия", class_type=raw_type)
+        return f"({raw_type})"
     return mapped
 
 
@@ -85,6 +86,9 @@ def _extract_schedule_rows(teacher_data: dict[str, Any]) -> list[ScheduleRow]:
                 room = room[:-1].lower() + room[-1].upper()
 
             groups = lesson_entry.get("groupNames", [])
+            if not groups:
+                log.warning("Занятие без группы пропущено", teacher=teacher_name, lesson=lesson_entry)
+                continue
 
             subject_name = lesson_entry.get("subjectName", "Без названия")
             class_type_ru = _map_class_type(lesson_entry["classType"])
