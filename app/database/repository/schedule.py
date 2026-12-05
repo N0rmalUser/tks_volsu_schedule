@@ -1,4 +1,6 @@
-from sqlalchemy import Sequence, delete, or_, select
+from collections.abc import Sequence
+
+from sqlalchemy import ColumnElement, delete, or_, select
 from sqlalchemy.orm import joinedload
 
 from app.core.config import config
@@ -10,7 +12,7 @@ from app.database.repository.base import BaseRepository
 class ScheduleRepository(BaseRepository):
     async def _get_schedule(
         self,
-        filter_clause,
+        filter_clause: ColumnElement[bool],
         day_of_week: int,
         week_type: WeekType,
         subgroup: int | None = None,
@@ -52,13 +54,17 @@ class ScheduleRepository(BaseRepository):
         result = await self.session.scalars(stmt)
         return list(result)
 
-    async def get_group_schedule(self, *, group_id: int, day_of_week: int, week_type: WeekType, subgroup: int | None):
+    async def get_group_schedule(
+        self, *, group_id: int, day_of_week: int, week_type: WeekType, subgroup: int | None
+    ) -> list[Schedule]:
         return await self._get_schedule(Schedule.group_id == group_id, day_of_week, week_type, subgroup)
 
-    async def get_teacher_schedule(self, *, teacher_id: int, day_of_week: int, week_type: WeekType):
+    async def get_teacher_schedule(self, *, teacher_id: int, day_of_week: int, week_type: WeekType) -> list[Schedule]:
         return await self._get_schedule(Schedule.teacher_id == teacher_id, day_of_week, week_type)
 
-    async def get_room_schedule(self, *, room_id: int, room_name: str, day_of_week: int, week_type: WeekType):
+    async def get_room_schedule(
+        self, *, room_id: int, room_name: str, day_of_week: int, week_type: WeekType
+    ) -> list[Schedule]:
         if room_name in config.parent_rooms:
             filter_clause = Schedule.room.has(Room.name.in_(config.parent_rooms[room_name]))
         else:

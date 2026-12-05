@@ -74,11 +74,11 @@ class CallbackTelegramErrorsMiddleware(BaseMiddleware):
             await handler(event, data)
         except TelegramBadRequest as e:
             if not any(err in str(e) for err in ["message is not modified", "query is too old"]):
-                log.exception()
-        except TelegramNetworkError:
-            log.exception()
+                log.exception("callback.bad_request")
         except TelegramRetryAfter:
-            log.exception()
+            log.exception("callback.retry_after")
+        except TelegramNetworkError:
+            log.exception("callback.network_error")
 
 
 class TrackingMiddleware(BaseMiddleware):
