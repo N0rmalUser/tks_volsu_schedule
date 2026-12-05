@@ -1,9 +1,10 @@
-from collections.abc import Awaitable, Callable, Coroutine
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import structlog
 from aiogram import BaseMiddleware
 from aiogram.exceptions import (
+    TelegramAPIError,
     TelegramBadRequest,
     TelegramNetworkError,
     TelegramRetryAfter,
@@ -31,7 +32,7 @@ class LoggingMiddleware:
         user = data.get("event_from_user")
         bind_contextvars(
             platform="telegram",
-            user_id=user.id,
+            user_id=user.id if user else None,
         )
 
         try:
@@ -52,11 +53,11 @@ class SessionMiddleware(BaseMiddleware):
         user = data.get("event_from_user")
         chat = data.get("event_chat")
 
-        if user is None and user.is_bot and chat is None:
+        if user is None or chat is None:
             return None
 
         async with session_scope() as session:
-            data["session"]: AsyncSession = session
+            data["session"] = session
             return await handler(event, data)
 
 
@@ -88,32 +89,37 @@ class TrackingMiddleware(BaseMiddleware):
         handler: Callable[[Update, dict[str, Any]], Awaitable[Any]],
         event: Update,
         data: dict[str, Any],
-    ) -> Coroutine[Any, Any, Any]:
-
-        user_id = int(data["event_from_user"].id)
-        session: AsyncSession = data.get("session")
-        service = await UserService.create(session, Platform.TELEGRAM, user_id)
-
-        if (event.message and event.message.chat.id == config.admin_chat_id) or (
-            event.callback_query and event.callback_query.message.chat.id == config.admin_chat_id
-        ):
+    ) -> Any:
+        chat = data.get("event_chat")
+        if chat is not None and chat.id == config.admin_chat_id:
             return await handler(event, data)
 
-        tracked = await service.get_tg_tracking()
-        if tracked:
-            topic_id = await service.get_tg_topic_id()
-            if event.callback_query and not event.callback_query.from_user.is_bot:
+        user_id = int(data["event_from_user"].id)
+        session: AsyncSession = data["session"]
+        service = await UserService.create(session, Platform.TELEGRAM, user_id)
+
+        if await service.get_tg_tracking():
+            await self._notify_admin(event, await service.get_tg_topic_id())
+
+        return await handler(event, data)
+
+    @staticmethod
+    async def _notify_admin(event: Update, topic_id: int | None) -> None:
+        """Пересылает действие пользователя в его топик. Ошибки пересылки не мешают обработке апдейта."""
+
+        try:
+            if event.callback_query and event.callback_query.data:
                 await event.bot.send_message(
                     config.admin_chat_id,
                     message_thread_id=topic_id,
                     text=event.callback_query.data,
-                    parse_mode="HTML",
                 )
-            else:
+            elif event.message:
                 await event.bot.forward_message(
                     config.admin_chat_id,
                     message_thread_id=topic_id,
-                    from_chat_id=user_id,
+                    from_chat_id=event.message.chat.id,
                     message_id=event.message.message_id,
                 )
-        return await handler(event, data)
+        except TelegramAPIError:
+            log.exception("tracking.forward_failed")
