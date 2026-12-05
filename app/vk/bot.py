@@ -7,7 +7,7 @@ from vkbottle import Bot
 from app.common.utils import init_keyboard_data
 from app.core.config import config
 from app.core.logging_config import setup_logging
-from app.vk.handlers import callback, message
+from app.vk.handlers import admin, callback, message
 from app.vk.middlewares import LoggingMessageMiddleware, LoggingRawEventMiddleware
 
 
@@ -27,6 +27,7 @@ async def main() -> None:
     bot = Bot(token=config.vk_bot_token)
     bot.labeler.load(message.router)
     bot.labeler.load(callback.router)
+    bot.labeler.load(admin.router)
     bot.labeler.message_view.register_middleware(LoggingMessageMiddleware)
     bot.labeler.raw_event_view.register_middleware(LoggingRawEventMiddleware)
 
