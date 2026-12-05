@@ -11,16 +11,23 @@ from app.schemas.schedule import ScheduleEntry, ScheduleRow
 
 class ScheduleService:
     async def init_schedule(self) -> None:
+        """Заполняет справочники из конфига. Уже существующие записи пропускаются, поэтому запуск можно повторять."""
+
         async with session_scope() as session:
             repository = DirectoryRepository(session)
 
-            groups = sorted([group for group in config.groups if group != "-"])
-            personal = sorted([students for students in config.students if students not in config.teachers])
+            groups = sorted(group for group in config.groups if group != "-")
+            teachers = sorted(config.teachers)
+            teachers += sorted(student for student in config.students if student not in config.teachers)
+            rooms = list(dict.fromkeys(config.rooms))
 
-            await repository.add_groups([Group(name=name) for name in groups])
-            await repository.add_teachers([Teacher(name=name) for name in sorted(config.teachers)])
-            await repository.add_teachers([Teacher(name=name) for name in personal])
-            await repository.add_rooms([Room(name=name) for name in config.rooms])
+            existing_groups = {group.name for group in await repository.get_groups(groups)}
+            existing_teachers = {teacher.name for teacher in await repository.get_teachers(teachers)}
+            existing_rooms = {room.name for room in await repository.get_rooms(rooms)}
+
+            await repository.add_groups([Group(name=name) for name in groups if name not in existing_groups])
+            await repository.add_teachers([Teacher(name=name) for name in teachers if name not in existing_teachers])
+            await repository.add_rooms([Room(name=name) for name in rooms if name not in existing_rooms])
             await session.flush()
 
     async def import_schedule(
