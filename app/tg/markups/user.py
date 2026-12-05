@@ -125,7 +125,7 @@ def get_default_groups() -> InlineKeyboardMarkup:
                 text=group,
                 callback_data=keyboard_factory.DefaultChangeCallbackFactory(
                     action="default_group",
-                    value=keyboard_data.teacher_ids[group],
+                    value=keyboard_data.group_ids[group],
                 ),
             )
     builder.button(
