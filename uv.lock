@@ -744,7 +744,6 @@ version = "1.1.1"
 source = { virtual = "." }
 dependencies = [
     { name = "aiohttp" },
-    { name = "apscheduler" },
     { name = "asyncpg" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -777,7 +776,6 @@ vk = [
 [package.metadata]
 requires-dist = [
     { name = "aiohttp", specifier = ">=3.14.5" },
-    { name = "apscheduler", specifier = ">=3.11.3" },
     { name = "asyncpg", specifier = ">=0.32.0" },
     { name = "pydantic", specifier = ">=2.13.5,<2.14" },
     { name = "pydantic-settings", specifier = ">=2.16.2" },
@@ -794,7 +792,7 @@ dev = [
 ]
 migrations = [{ name = "alembic", specifier = ">=1.20.1" }]
 scheduler = [
-    { name = "apscheduler", specifier = ">=3.10,<4" },
+    { name = "apscheduler", specifier = ">=3.11.3,<4" },
     { name = "python-docx", specifier = ">=1.2.0" },
 ]
 telegram = [
