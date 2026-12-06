@@ -1,18 +1,22 @@
 import { api } from "../api.js";
-import { $, $$, attr, h, render } from "../dom.js";
+import { $, $$, attr, h, render, toast } from "../dom.js";
 import { formatTime, logSummary, PLATFORM_NAMES, SERVICE_NAMES } from "../format.js";
 import { onPageLeave, routeParams } from "../router.js";
+import { openUserCard } from "./user-card.js";
 
 const PAGE_SIZE = 100;
 const LIVE_INTERVAL = 3000;
 const SERVICES = { "": "Все", backend: "Бэкенд", telegram: "Telegram", vk: "VK", worker: "Воркер" };
 const LEVELS = { "": "Все", warning: "Предупреждения", error: "Ошибки" };
+const PLATFORM_SHORT = { telegram: "TG", vk: "VK" };
+const FILTER_ICON =h`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>`;
 
 let filters = {};
 let items = [];
 let hasMore = false;
 let liveTimer = null;
 let expanded = new Set();
+let links = null;
 
 onPageLeave(() => clearInterval(liveTimer));
 
@@ -160,7 +164,10 @@ function renderList(fresh = new Set()) {
             <span class="badge">${SERVICE_NAMES[record.service] ?? record.service}</span>
             <span class="event"><i class="lvl"></i>${record.event}</span>
             ${record.user_id
-                ? h`<a class="user" href="#/logs?platform=${record.platform ?? ""}&user_id=${record.user_id}" title="Все записи пользователя">${PLATFORM_NAMES[record.platform] ?? ""} ${record.user_id}</a>`
+                ? h`<span class="user">
+                    <button type="button" class="who" data-user-row data-platform="${record.platform ?? ""}" data-user-id="${record.user_id}" title="${PLATFORM_NAMES[record.platform] ?? ""} · карточка пользователя"><b class="pf ${record.platform ?? ""}">${PLATFORM_SHORT[record.platform] ?? ""}</b>${record.user_id}</button>
+                    ${String(record.user_id) === filters.user_id ? "" : h`<button type="button" class="only" data-platform="${record.platform ?? ""}" data-user-id="${record.user_id}" title="Только записи этого пользователя" aria-label="Только записи этого пользователя">${FILTER_ICON}</button>`}
+                </span>`
                 : h`<span class="user"></span>`}
             <span class="summary">${logSummary(record)}</span>
             ${expanded.has(record.id) ? h`<pre>${JSON.stringify(record.data, null, 2)}</pre>` : ""}
@@ -169,11 +176,33 @@ function renderList(fresh = new Set()) {
     `, box);
 
     $$(".log-row", box).forEach((row) => row.addEventListener("click", (event) => {
-        if (event.target.closest("a") || window.getSelection()?.toString()) return;
+        if (event.target.closest("a, button") || window.getSelection()?.toString()) return;
         const id = Number(row.dataset.id);
         if (expanded.has(id)) expanded.delete(id);
         else expanded.add(id);
         renderList();
     }));
+    $$(".user .who", box).forEach((button) => button.addEventListener("click", () => {
+        showUser(button.dataset.platform, button.dataset.userId);
+    }));
+    $$(".user .only", box).forEach((button) => button.addEventListener("click", () => {
+        filters.platform = button.dataset.platform;
+        filters.user_id = button.dataset.userId;
+        reload();
+    }));
     $("#older", box)?.addEventListener("click", (event) => loadOlder(event.currentTarget));
+}
+
+/** Та же карточка, что в разделе «Пользователи»; «Все записи →» в ней фильтрует логи. */
+async function showUser(platform, userId) {
+    try {
+        const [user, loadedLinks] = await Promise.all([
+            api("GET", `/users/${platform}/${userId}`),
+            links ?? api("GET", "/admin/links"),
+        ]);
+        links = loadedLinks;
+        openUserCard(user, links, { onChange: () => {}, onClose: () => {} });
+    } catch (error) {
+        if (error.status !== 401) toast(error.status === 404 ? "Пользователь не найден" : error.message, true);
+    }
 }

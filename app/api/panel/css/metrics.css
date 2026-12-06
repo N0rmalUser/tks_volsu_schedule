@@ -95,7 +95,7 @@ svg.chart .column:hover path, svg.chart .column:hover rect:not(.hit) { filter: b
 .log-table { font-size: 13px; }
 .log-row {
     display: grid;
-    grid-template-columns: 130px 110px 230px 130px minmax(0, 1fr);
+    grid-template-columns: 130px 110px 230px 150px minmax(0, 1fr);
     gap: 10px;
     align-items: center;
     padding: 6px 8px;
@@ -111,7 +111,41 @@ svg.chart .column:hover path, svg.chart .column:hover rect:not(.hit) { filter: b
 .log-row.level-warning .lvl { background: var(--warn); }
 .log-row.level-error .lvl, .log-row.level-critical .lvl { background: var(--bad); }
 .log-row.level-error .event, .log-row.level-critical .event { color: var(--danger); }
-.log-row .user { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.log-row .user { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+.log-row .who {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    padding: 1px 10px 1px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    transition: border-color .15s, background .15s, color .15s;
+}
+.log-row .who:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.log-row .pf { font-size: 10px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.log-row .pf.telegram { color: var(--tg); }
+.log-row .pf.vk { color: var(--vk); }
+.log-row .only {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    flex: none;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity .15s, color .15s, background .15s;
+}
+.log-row:hover .only, .log-row .only:focus-visible { opacity: 1; }
+.log-row .only:hover { color: var(--accent); background: var(--accent-soft); }
+@media (hover: none) { .log-row .only { opacity: 1; } }
 .log-row pre {
     grid-column: 1 / -1;
     margin: 4px 0 2px;
