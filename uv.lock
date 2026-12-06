@@ -951,7 +951,7 @@ wheels = [
 
 [[package]]
 name = "tks-volsu-schedule"
-version = "1.1.1"
+version = "2.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "aiohttp" },
