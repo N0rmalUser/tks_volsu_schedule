@@ -1,6 +1,6 @@
 [project]
 name = "tks-volsu-schedule"
-version = "2.0.0"
+version = "2.1.0"
 description = "Бот, показывающий расписание для студентов, преподавателей и кабинетов кафедры ТКС ВолГУ"
 readme = "README.md"
 requires-python = ">=3.14"

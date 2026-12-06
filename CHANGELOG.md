@@ -1,6 +1,25 @@
 # CHANGELOG
 
 
+## v2.1.0 (2026-12-06)
+
+### Bug Fixes
+
+- Изменена логика работы с пользователями в логах
+  ([`e456c8c`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/e456c8c7406e285fb81e357b679dca72bf2790df))
+
+- Исправлены цвета
+  ([`6194b67`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/6194b6766445dce4c2b68eb6cc9a8225a2a4de11))
+
+- Убраны лишние комментарии и добавлен шаблон
+  ([`692ebbb`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/692ebbbe761226dab7b75ee675d7bf7c523501cf))
+
+### Features
+
+- Удалён seed, теперь всё настраивается в админке
+  ([`2f32a7d`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/2f32a7d5b60ae67bcd9ef9a447241042a2ec7c78))
+
+
 ## v2.0.0 (2026-12-06)
 
 ### Bug Fixes
