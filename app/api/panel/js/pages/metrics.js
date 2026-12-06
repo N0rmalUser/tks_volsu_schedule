@@ -228,7 +228,7 @@ function logList(records, empty, readable = false) {
     if (!records.length) return h`<p class="empty">${empty}</p>`;
     return h`<ul class="log-list">${records.map((record) => h`<li>
         <span class="label" title="${new Date(record.ts).toLocaleString("ru-RU")}">${formatTime(record.ts)}</span>
-        <span class="badge">${SERVICE_NAMES[record.service] ?? record.service}</span>
+        <span class="badge ${record.service}">${SERVICE_NAMES[record.service] ?? record.service}</span>
         <b>${readable ? eventName(record.event) : record.event}</b>
         <span class="summary" title="${logSummary(record)}">${logSummary(record)}</span>
     </li>`)}</ul>`;

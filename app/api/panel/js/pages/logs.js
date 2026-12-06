@@ -161,7 +161,7 @@ function renderList(fresh = new Set()) {
     render(h`
         <div class="log-table">${items.map((record) => h`<div class="log-row level-${record.level}${fresh.has(record.id) ? " fresh" : ""}${expanded.has(record.id) ? " open" : ""}" data-id="${record.id}">
             <span class="time" title="${new Date(record.ts).toLocaleString("ru-RU")}">${formatTime(record.ts)}</span>
-            <span class="badge">${SERVICE_NAMES[record.service] ?? record.service}</span>
+            <span class="badge ${record.service}">${SERVICE_NAMES[record.service] ?? record.service}</span>
             <span class="event"><i class="lvl"></i>${record.event}</span>
             ${record.user_id
                 ? h`<span class="user">

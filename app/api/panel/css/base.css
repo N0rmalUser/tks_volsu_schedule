@@ -14,7 +14,7 @@
     --vk: #0077ff;
     --radius: 10px;
     --shadow: 0 12px 40px rgb(0 0 0 / .18);
-    --s-telegram: #257de0;
+    --s-telegram: var(--tg);
     --s-vk: #f47230;
     --s-backend: #00b894;
     --s-worker: #f2a600;
@@ -41,7 +41,6 @@
         --danger: #f87171;
         --ok: #4ade80;
         --shadow: 0 12px 40px rgb(0 0 0 / .5);
-        --s-telegram: #338ced;
         --s-vk: #e76624;
         --s-backend: #00a888;
         --s-worker: #d28e05;
@@ -162,6 +161,9 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .badge.bad { color: var(--danger); background: rgb(220 38 38 / .1); }
 .badge.teacher { color: var(--ok); background: rgb(22 163 74 / .12); }
 .badge.admin { color: #a855f7; background: rgb(168 85 247 / .12); }
+/* Бэкенд и воркер в логах — цвета их серий на графиках метрик. */
+.badge.backend { color: color-mix(in oklab, var(--s-backend) 80%, var(--text)); background: color-mix(in oklab, var(--s-backend) 14%, transparent); }
+.badge.worker { color: color-mix(in oklab, var(--s-worker) 80%, var(--text)); background: color-mix(in oklab, var(--s-worker) 14%, transparent); }
 
 .chip {
     display: inline-flex;
