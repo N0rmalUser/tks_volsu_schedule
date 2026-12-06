@@ -1,6 +1,51 @@
 # CHANGELOG
 
 
+## v2.0.0 (2026-12-06)
+
+### Bug Fixes
+
+- Исправлен пример .env для лучшей работы с docker compose
+  ([`bd3dfb6`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/bd3dfb608af39c82127a5a023b0fcc1048d98116))
+
+### Chores
+
+- Удалены неиспользуемые xlsx-шаблоны
+  ([`a9b5cec`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/a9b5cec8d8ce9a8766ac7c00b1fd31424602ad36))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Continuous Integration
+
+- Удалён автодеплой
+  ([`2905529`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/2905529d7e53f1df08344e055dd1149dc0f03e71))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Features
+
+- Добавлены бэкенд API и веб-админка
+  ([`dabec79`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/dabec79207704fefa2325449639729baf39bd926))
+
+- FastAPI-бэкенд: расписание, справочники, пользователи, метрики и логи; боты TG и VK работают через
+  него. - Веб-админка: метрики, логи, пользователи, расписание (загрузка docx, обновление,
+  справочники, особые случаи). - Настройки расписания хранятся в БД, начальные данные берутся из
+  schedule.json (пример — schedule.example.json). - Защита админки: вход по паролю с подписанной
+  cookie, ограничение попыток входа, проверка Origin, заголовки безопасности, проверка загружаемых
+  файлов. - Удалён неиспользуемый код и лишние комментарии.
+
+BREAKING CHANGE: schedule.env больше не читается — данные переносятся в schedule.json и загружаются
+  в БД сервисом seed. Для админки нужен ADMIN_PASSWORD в .env, боты обращаются к бэкенду по
+  BACKEND_URL.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Breaking Changes
+
+- Schedule.env больше не читается — данные переносятся в schedule.json и загружаются в БД сервисом
+  seed. Для админки нужен ADMIN_PASSWORD в .env, боты обращаются к бэкенду по BACKEND_URL.
+
+
 ## v1.2.0 (2026-12-05)
 
 ### Bug Fixes
