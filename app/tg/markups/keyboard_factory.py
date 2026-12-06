@@ -4,15 +4,11 @@ from app.core.enums import Keyboard, WeekType
 
 
 class ChangeCallbackFactory(CallbackData, prefix="start"):
-    """Фабрика для создания CallbackData для клавиатур выбора преподавателя, группы или аудитории."""
-
     action: str | None
     value: int
 
 
 class DayCallbackFactory(CallbackData, prefix="common"):
-    """Фабрика для создания CallbackData для клавиатур изменения дня или недели."""
-
     action: str | None = None
     value: int
     day: int | None = None
@@ -21,7 +17,5 @@ class DayCallbackFactory(CallbackData, prefix="common"):
 
 
 class DefaultChangeCallbackFactory(CallbackData, prefix="default"):
-    """Фабрика для создания CallbackData для клавиатур выбора преподавателя или группы по умолчанию."""
-
     action: str | None = None
     value: int

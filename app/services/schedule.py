@@ -1,23 +1,28 @@
-from app.core.config import config
 from app.core.enums import GroupType, WeekType
 from app.database.models import Group, Room, Schedule, Subject, Teacher
 from app.database.repository.directory import DirectoryRepository
 from app.database.repository.schedule import ScheduleRepository
 from app.database.session import session_scope
 from app.schemas.schedule import ScheduleEntry, ScheduleRow
+from app.schemas.settings import GROUP_SEPARATOR
+from app.services import schedule_config
 
 
 class ScheduleService:
     async def init_schedule(self) -> None:
-        """Заполняет справочники из конфига. Уже существующие записи пропускаются, поэтому запуск можно повторять."""
+        """Добавляет в базу группы, преподавателей и аудитории из справочников.
+
+        Уже существующие записи пропускаются, поэтому запуск можно повторять.
+        """
 
         async with session_scope() as session:
             repository = DirectoryRepository(session)
 
-            groups = sorted(group for group in config.groups if group != "-")
-            teachers = sorted(config.teachers)
-            teachers += sorted(student for student in config.students if student not in config.teachers)
-            rooms = list(dict.fromkeys(config.rooms))
+            directories = schedule_config.current()
+            groups = sorted(group for group in directories.groups if group != GROUP_SEPARATOR)
+            teachers = sorted(directories.teachers)
+            teachers += sorted(student for student in directories.students if student not in directories.teachers)
+            rooms = list(dict.fromkeys(directories.rooms))
 
             existing_groups = {group.name for group in await repository.get_groups(groups)}
             existing_teachers = {teacher.name for teacher in await repository.get_teachers(teachers)}
@@ -97,7 +102,7 @@ class ScheduleService:
         """
         merged = {}
         for e in entries:
-            # Ключ для группировки (всё, кроме названия группы)
+            # Всё, кроме названия группы.
             key = (
                 e.day_of_week,
                 e.lesson_number,
@@ -124,7 +129,6 @@ class ScheduleService:
 
         result = []
         for data in merged.values():
-            # Убираем дубликаты и сортируем названия групп для красивого вывода
             groups = sorted({g for g in data["groups"] if g})
             data["group"] = ", ".join(groups) if groups else None
             del data["groups"]
@@ -196,7 +200,7 @@ class ScheduleService:
                 week_type=week,
             )
 
-            substitutes = config.substitute.get(teacher_name, [])
+            substitutes = schedule_config.current().substitute.get(teacher_name, [])
 
             for substitute_name in substitutes:
                 substitute = await directory_repository.get_teacher_by_name(substitute_name)
@@ -248,7 +252,7 @@ class ScheduleService:
 
             schedules = await schedule_repository.get_room_schedule(
                 room_id=room_id,
-                room_name=room_name,
+                child_rooms=schedule_config.current().parent_rooms.get(room_name),
                 day_of_week=day_of_week,
                 week_type=week,
             )
@@ -291,7 +295,7 @@ class ScheduleService:
             week=week,
         )
         own_entries = [(entry, True) for entry in teacher_entries]
-        student_group = config.students.get(teacher_name)
+        student_group = schedule_config.current().students.get(teacher_name)
 
         if student_group is None:
             return teacher_name, own_entries
@@ -328,41 +332,14 @@ class ScheduleService:
             teachers = await directory_repository.get_teachers(teacher_names)
             return {teacher.name: teacher.id for teacher in teachers}
 
-    async def get_teacher_name(
-        self,
-        teacher_id: int,
-    ) -> str:
-        async with session_scope() as session:
-            directory_repository = DirectoryRepository(session)
-            teacher = await directory_repository.get_teacher_by_id(teacher_id)
-            if teacher is None:
-                return "Такого преподавателя не существует"
-            return teacher.name
-
     async def get_group_ids(self, group_names: list[str]) -> dict[str, int]:
         async with session_scope() as session:
             directory_repository = DirectoryRepository(session)
             groups = await directory_repository.get_groups(group_names)
             return {group.name: group.id for group in groups}
 
-    async def get_group_name(self, group_id: int) -> str:
-        async with session_scope() as session:
-            directory_repository = DirectoryRepository(session)
-            group = await directory_repository.get_group_by_id(group_id)
-            if group is None:
-                return "Такой группы не существует"
-            return group.name
-
     async def get_room_ids(self, room_names: list[str]) -> dict[str, int]:
         async with session_scope() as session:
             directory_repository = DirectoryRepository(session)
             rooms = await directory_repository.get_rooms(room_names)
             return {room.name: room.id for room in rooms}
-
-    async def get_room_name(self, room_id: int) -> str:
-        async with session_scope() as session:
-            directory_repository = DirectoryRepository(session)
-            room = await directory_repository.get_room_by_id(room_id)
-            if room is None:
-                return "Такой аудитории не существует"
-            return room.name

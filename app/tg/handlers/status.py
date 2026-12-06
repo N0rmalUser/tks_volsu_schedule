@@ -2,11 +2,10 @@ import structlog
 from aiogram import Router
 from aiogram.filters.chat_member_updated import KICKED, MEMBER, ChatMemberUpdatedFilter
 from aiogram.types import ChatMemberUpdated
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import config
+from app.core import config
 from app.core.enums import Platform
-from app.services.user import UserService
+from app.tg.backend import backend
 
 
 router = Router()
@@ -14,32 +13,23 @@ log = structlog.get_logger()
 
 
 @router.my_chat_member(ChatMemberUpdatedFilter(member_status_changed=KICKED))
-async def user_blocked_bot(event: ChatMemberUpdated, session: AsyncSession) -> None:
-    """Хендлер для считывания блокировки бота пользователем."""
-
+async def user_blocked_bot(event: ChatMemberUpdated) -> None:
     log.info("user.bot_blocked")
-    service = await UserService.create(session, Platform.TELEGRAM, event.from_user.id)
-    await service.set_bot_blocked(True)
-    topic_id = service.get_tg_topic_id()
+    user = await backend.update_user(Platform.TELEGRAM, event.from_user.id, bot_blocked=True)
 
     await event.bot.send_message(
-        config.admin_chat_id,
-        message_thread_id=topic_id,
+        config.telegram.admin_chat_id,
+        message_thread_id=user.tg_topic_id,
         text=f"Пользователь @{event.from_user.username} заблокировал бота",
     )
 
 
 @router.my_chat_member(ChatMemberUpdatedFilter(member_status_changed=MEMBER))
-async def user_unblocked_bot(event: ChatMemberUpdated, session: AsyncSession) -> None:
-    """Хендлер для считывания разблокировки бота пользователем."""
-
-    service = await UserService.create(session, Platform.TELEGRAM, event.from_user.id)
-
-    await service.set_bot_blocked(False)
-    topic_id = service.get_tg_topic_id()
+async def user_unblocked_bot(event: ChatMemberUpdated) -> None:
+    user = await backend.update_user(Platform.TELEGRAM, event.from_user.id, bot_blocked=False)
 
     await event.bot.send_message(
-        config.admin_chat_id,
-        message_thread_id=topic_id,
+        config.telegram.admin_chat_id,
+        message_thread_id=user.tg_topic_id,
         text=f"Пользователь @{event.from_user.username} разблокировал бота",
     )

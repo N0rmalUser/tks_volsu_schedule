@@ -6,6 +6,7 @@ from typing import Any
 import structlog
 from structlog.typing import EventDict
 
+from app.core import log_buffer
 from app.core.constants import TZ
 
 
@@ -16,7 +17,9 @@ def add_timestamp(_logger: Any, _method_name: str, event_dict: EventDict) -> Eve
     return event_dict
 
 
-def setup_logging() -> None:
+def setup_logging(service: str | None = None) -> None:
+    """JSON-логи в stdout. С именем сервиса записи ещё и копятся для отправки в базу (см. app/core/log_buffer.py)."""
+
     shared_processors = [
         structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_log_level,
@@ -43,6 +46,12 @@ def setup_logging() -> None:
     root_logger.handlers.clear()
     root_logger.addHandler(handler)
     root_logger.setLevel(logging.INFO)
+    # uvicorn при запуске вешает на свои логгеры обработчики с обычным текстом — пусть пишут через корневой в JSON.
+    for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+        logging.getLogger(name).handlers.clear()
+        logging.getLogger(name).propagate = True
+    if service is not None:
+        log_buffer.install(service, formatter)
 
     structlog.configure(
         processors=[

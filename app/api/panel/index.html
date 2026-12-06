@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Админка расписания ТКС</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/files.css">
+    <link rel="stylesheet" href="css/users.css">
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="css/metrics.css">
+</head>
+<body>
+<header class="topbar" hidden>
+    <span class="brand">Расписание ТКС</span>
+    <nav>
+        <a href="#/metrics" data-nav="metrics">Метрики</a>
+        <a href="#/logs" data-nav="logs">Логи</a>
+        <a href="#/users" data-nav="users">Пользователи</a>
+        <a href="#/schedule" data-nav="schedule">Расписание</a>
+    </nav>
+    <span class="week" id="week"></span>
+    <button type="button" id="logout" class="logout" title="Выйти" aria-label="Выйти">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>
+        </svg>
+        <span>Выйти</span>
+    </button>
+</header>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

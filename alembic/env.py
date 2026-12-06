@@ -7,19 +7,15 @@ from alembic import context
 
 from app.database.base import Base
 from app.database import models  # noqa: F401
-from app.core.config import config as settings
+from app.core import config as settings
 
-# this is the Alembic Config object, which provides
-# access to the values within the .ini file in use.
 config = context.config
 
 config.set_main_option(
     "sqlalchemy.url",
-    settings.alembic_database_url,
+    settings.database.alembic_database_url,
 )
 
-# Interpret the config file for Python logging.
-# This line sets up loggers basically.
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
@@ -27,7 +23,7 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    url = settings.alembic_database_url
+    url = settings.database.alembic_database_url
     context.configure(
         url=url,
         target_metadata=target_metadata,

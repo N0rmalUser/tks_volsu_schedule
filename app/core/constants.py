@@ -2,23 +2,18 @@ from datetime import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from aiohttp import ClientTimeout
-
-from app.core.config import config
+from app.core import config
 from app.core.enums import DayOfWeek, WeekType
 from app.schemas.schedule import LessonTime
 
 
-# ===== TIMEZONE =====
-TZ: ZoneInfo = ZoneInfo(config.timezone)
+TZ: ZoneInfo = ZoneInfo(config.common.timezone)
 
-# ===== PATHS =====
 ROOT_PATH = Path(__file__).resolve().parent.parent.parent
 
 DATA_PATH = ROOT_PATH / "data"
 GROUPS_SCHEDULE_PATH = DATA_PATH / "groups"
-TEACHERS_SHEETS_PATH = DATA_PATH / "teachers"
-ROOMS_SHEETS_PATH = DATA_PATH / "rooms"
+
 
 # Эмодзи часов по часу начала пары.
 TIME_SYMBOLS = {8: "🕣", 10: "🕙", 12: "🕛", 13: "🕜", 15: "🕞", 17: "🕔", 18: "🕡"}
@@ -82,9 +77,3 @@ DAYS_SHORT = {
     DayOfWeek.FRIDAY: "Пт",
     DayOfWeek.SATURDAY: "Сб",
 }
-
-HEADERS = {
-    "X-API-Key": config.api_key,
-}
-
-REQUEST_TIMEOUT = ClientTimeout(total=10)

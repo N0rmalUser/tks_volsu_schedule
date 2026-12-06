@@ -1,0 +1,42 @@
+.dropzone {
+    display: block;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    text-align: center;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    margin-bottom: 14px;
+}
+.dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.dropzone u { color: var(--accent); text-decoration: none; }
+
+.banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+}
+
+.files { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 6px 8px 12px;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+}
+.file a { flex: 1; min-width: 0; color: inherit; }
+.file a:hover { text-decoration: none; }
+.file b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file a span { font-size: 12px; color: var(--muted); }
+.file:has(a:hover) { background: var(--accent-soft); }
+.file:has(a:hover) b { color: var(--accent); }
+
+#files .two-cols { margin-bottom: 16px; }

@@ -4,10 +4,9 @@ from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from app.common.utils import keyboard_data
-from app.core.config import config
 from app.core.constants import DAYS_SHORT
-from app.core.enums import Keyboard, UserRole, WeekType
+from app.core.enums import Keyboard, WeekType
+from app.schemas.api import Directory
 from app.tg.markups.keyboard_factory import ChangeCallbackFactory, DayCallbackFactory, DefaultChangeCallbackFactory
 
 
@@ -36,21 +35,24 @@ def teacher_menu() -> ReplyKeyboardMarkup:
 
 
 def _groups_keyboard(
+    directory: Directory,
     group_callback: Callable[[int], CallbackData],
     last_button: tuple[str, CallbackData] | None = None,
 ) -> InlineKeyboardMarkup:
-    """Строит клавиатуру групп из конфига. Элемент "-" в списке групп превращается в кнопку-разделитель.
+    """Строит клавиатуру групп в порядке из конфига. Разделитель («-» в конфиге) превращается в пустую кнопку.
 
     Если передана last_button, она добавляется отдельной строкой в конце.
     """
 
     builder = InlineKeyboardBuilder()
 
-    for group in config.groups:
-        if group == "-":
-            builder.button(text=group, callback_data=ChangeCallbackFactory(action="ignore", value=0))
+    names = {group.id: group.name for group in directory.groups}
+
+    for group_id in directory.group_layout:
+        if group_id is None:
+            builder.button(text="-", callback_data=ChangeCallbackFactory(action="ignore", value=0))
         else:
-            builder.button(text=group, callback_data=group_callback(keyboard_data.group_ids[group]))
+            builder.button(text=names[group_id], callback_data=group_callback(group_id))
 
     builder.adjust(3)
 
@@ -63,49 +65,42 @@ def _groups_keyboard(
     return builder.as_markup()
 
 
-def get_teachers() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру выбора преподавателя."""
-
+def get_teachers(directory: Directory) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
-    for teacher in sorted(config.teachers):
+    for teacher in directory.teachers:
+        if not teacher.is_teacher:
+            continue
         builder.button(
-            text=teacher,
-            callback_data=ChangeCallbackFactory(action="teacher", value=keyboard_data.teacher_ids[teacher]),
+            text=teacher.name,
+            callback_data=ChangeCallbackFactory(action="teacher", value=teacher.id),
         )
     builder.adjust(2)
     return builder.as_markup()
 
 
-def get_groups() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру выбора группы."""
-
-    return _groups_keyboard(lambda group_id: ChangeCallbackFactory(action="group", value=group_id))
+def get_groups(directory: Directory) -> InlineKeyboardMarkup:
+    return _groups_keyboard(directory, lambda group_id: ChangeCallbackFactory(action="group", value=group_id))
 
 
-def get_rooms() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру выбора аудитории."""
-
+def get_rooms(directory: Directory) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
-    for room in config.rooms:
+    for room in directory.rooms:
         builder.button(
-            text=room,
-            callback_data=ChangeCallbackFactory(action="room", value=keyboard_data.room_ids[room]),
+            text=room.name,
+            callback_data=ChangeCallbackFactory(action="room", value=room.id),
         )
     builder.adjust(3)
     return builder.as_markup()
 
 
-def get_default_teachers() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру выбора преподавателя по умолчанию, включая сотрудников-студентов."""
+def get_default_teachers(directory: Directory) -> InlineKeyboardMarkup:
+    """Вместе с сотрудниками-студентами."""
 
     builder = InlineKeyboardBuilder()
-    for teacher in config.all_personal:
+    for teacher in directory.teachers:
         builder.button(
-            text=teacher,
-            callback_data=DefaultChangeCallbackFactory(
-                action="default_teacher",
-                value=keyboard_data.teacher_ids[teacher],
-            ),
+            text=teacher.name,
+            callback_data=DefaultChangeCallbackFactory(action="default_teacher", value=teacher.id),
         )
     builder.button(
         text="Очистить",
@@ -115,18 +110,15 @@ def get_default_teachers() -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
-def get_default_groups() -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру выбора группы по умолчанию."""
-
+def get_default_groups(directory: Directory) -> InlineKeyboardMarkup:
     return _groups_keyboard(
+        directory,
         lambda group_id: DefaultChangeCallbackFactory(action="default_group", value=group_id),
         last_button=("Очистить", DefaultChangeCallbackFactory(action="default_group", value=0)),
     )
 
 
 def get_days(keyboard: Keyboard, week: WeekType, day: int, value: int) -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру с днями недели и кнопкой смены недели."""
-
     builder = InlineKeyboardBuilder()
 
     for day_enum, day_short in DAYS_SHORT.items():
@@ -164,16 +156,4 @@ def get_days(keyboard: Keyboard, week: WeekType, day: int, value: int) -> Inline
     )
 
     builder.adjust(3)
-    return builder.as_markup()
-
-
-def get_sheets(user_role: UserRole) -> InlineKeyboardMarkup:
-    """Возвращает клавиатуру выбора типа расписания для скачивания."""
-
-    builder = InlineKeyboardBuilder()
-    builder.button(text="Преподаватель", callback_data=ChangeCallbackFactory(action="teacher_sheet", value=0))
-    builder.button(text="Группа", callback_data=ChangeCallbackFactory(action="group_sheet", value=0))
-    if user_role == UserRole.TEACHER:
-        builder.button(text="Кабинет", callback_data=ChangeCallbackFactory(action="room_sheet", value=0))
-    builder.adjust(2)
     return builder.as_markup()

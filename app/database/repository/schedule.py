@@ -1,9 +1,8 @@
 from collections.abc import Sequence
 
-from sqlalchemy import ColumnElement, delete, or_, select
+from sqlalchemy import ColumnElement, delete, func, or_, select
 from sqlalchemy.orm import joinedload
 
-from app.core.config import config
 from app.core.enums import GroupType, WeekType
 from app.database.models.schedule import Room, Schedule
 from app.database.repository.base import BaseRepository
@@ -63,12 +62,11 @@ class ScheduleRepository(BaseRepository):
         return await self._get_schedule(Schedule.teacher_id == teacher_id, day_of_week, week_type)
 
     async def get_room_schedule(
-        self, *, room_id: int, room_name: str, day_of_week: int, week_type: WeekType
+        self, *, room_id: int, child_rooms: list[str] | None, day_of_week: int, week_type: WeekType
     ) -> list[Schedule]:
-        if room_name in config.parent_rooms:
-            filter_clause = Schedule.room.has(Room.name.in_(config.parent_rooms[room_name]))
-        else:
-            filter_clause = Schedule.room_id == room_id
+        """child_rooms — аудитории, чьё расписание показывается вместе с этой (parent_rooms в справочниках)."""
+
+        filter_clause = Schedule.room.has(Room.name.in_(child_rooms)) if child_rooms else Schedule.room_id == room_id
         return await self._get_schedule(filter_clause, day_of_week, week_type)
 
     async def add_schedule(
@@ -89,3 +87,7 @@ class ScheduleRepository(BaseRepository):
             )
         )
         await self.session.flush()
+
+    async def count_by_group_type(self) -> dict[GroupType, int]:
+        rows = await self.session.execute(select(Schedule.group_type, func.count()).group_by(Schedule.group_type))
+        return dict(rows.all())
