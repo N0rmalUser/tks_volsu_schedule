@@ -7,8 +7,6 @@ from app.database.repository.base import BaseRepository
 
 
 class DirectoryRepository(BaseRepository):
-    """Репозиторий для справочников: группы, преподаватели, предметы, аудитории."""
-
     async def get_groups(self, names: Collection[str]) -> list[Group]:
         return await self.get_by_names(Group, names)
 

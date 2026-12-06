@@ -1,9 +1,8 @@
 from vkbottle import Callback, Keyboard, KeyboardButtonColor, Text
 
-from app.common.utils import keyboard_data
-from app.core.config import config
 from app.core.constants import DAYS_SHORT
 from app.core.enums import Keyboard as ScheduleTarget, WeekType
+from app.schemas.api import Directory
 
 
 TEACHERS_PER_PAGE = 8
@@ -74,18 +73,18 @@ def days(keyboard_type: ScheduleTarget, day: int, week: WeekType, value: int) ->
     return keyboard.get_json()
 
 
-def rooms() -> str:
+def rooms(directory: Directory) -> str:
     keyboard = Keyboard(inline=True)
 
-    for i, room in enumerate(config.rooms, start=1):
-        keyboard.add(Callback(label=room, payload={"action": "room", "value": keyboard_data.room_ids[room]}))
+    for i, room in enumerate(directory.rooms, start=1):
+        keyboard.add(Callback(label=room.name, payload={"action": "room", "value": room.id}))
         if i % 3 == 0:
             keyboard.row()
 
     return keyboard.get_json()
 
 
-def teachers(page: int = 0, *, default: bool = False) -> str:
+def teachers(directory: Directory, page: int = 0, *, default: bool = False) -> str:
     """Клавиатура выбора преподавателя с пагинацией.
 
     В режиме default (команда /default) показываются все сотрудники, включая сотрудников-студентов,
@@ -93,7 +92,7 @@ def teachers(page: int = 0, *, default: bool = False) -> str:
     """
 
     keyboard = Keyboard(inline=True)
-    all_teachers = config.all_personal if default else sorted(config.teachers)
+    all_teachers = directory.teachers if default else [t for t in directory.teachers if t.is_teacher]
     per_page = DEFAULT_TEACHERS_PER_PAGE if default else TEACHERS_PER_PAGE
     action = "default_teacher" if default else "teacher"
     page_action = "default_teachers_page" if default else "teachers_page"
@@ -103,7 +102,7 @@ def teachers(page: int = 0, *, default: bool = False) -> str:
 
     for i, teacher in enumerate(all_teachers[start:end], start=1):
         keyboard.add(
-            Callback(label=teacher, payload={"action": action, "value": keyboard_data.teacher_ids[teacher]}),
+            Callback(label=teacher.name, payload={"action": action, "value": teacher.id}),
         )
         if i % 2 == 0:
             keyboard.row()
@@ -135,18 +134,18 @@ def get_direction(group: str) -> str:
     return parts[0] if parts else ""
 
 
-def get_directions_from_groups() -> list[str]:
-    directions_list = (get_direction(group) for group in config.groups if group != "-")
+def get_directions_from_groups(directory: Directory) -> list[str]:
+    directions_list = (get_direction(group.name) for group in directory.groups)
     return list(dict.fromkeys(direction for direction in directions_list if direction))
 
 
-def directions(*, default: bool = False) -> str:
+def directions(directory: Directory, *, default: bool = False) -> str:
     """Клавиатура выбора направления. В режиме default внизу добавляется кнопка «Очистить»."""
 
     keyboard = Keyboard(inline=True)
     action = "default_direction" if default else "select_direction"
 
-    for i, direction in enumerate(get_directions_from_groups(), start=1):
+    for i, direction in enumerate(get_directions_from_groups(directory), start=1):
         keyboard.add(
             Callback(
                 label=direction,
@@ -166,22 +165,22 @@ def directions(*, default: bool = False) -> str:
     return keyboard.get_json()
 
 
-def groups(direction: str, *, default: bool = False) -> str:
+def groups(directory: Directory, direction: str, *, default: bool = False) -> str:
     keyboard = Keyboard(inline=True)
     action = "default_group" if default else "group"
 
-    for group in config.groups:
-        if group == "-" or get_direction(group) != direction:
+    for group in directory.groups:
+        if get_direction(group.name) != direction:
             continue
 
         # Первая группа курса начинает новую строку, чтобы курсы не смешивались.
-        if group.endswith("1"):
+        if group.name.endswith("1"):
             keyboard.row()
 
         keyboard.add(
             Callback(
-                label=group,
-                payload={"action": action, "value": keyboard_data.group_ids[group]},
+                label=group.name,
+                payload={"action": action, "value": group.id},
             ),
         )
 

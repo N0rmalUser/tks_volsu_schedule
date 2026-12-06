@@ -1,4 +1,5 @@
 import asyncio
+from io import BytesIO
 from pathlib import Path
 
 import structlog
@@ -7,37 +8,36 @@ from aiogram.enums import ParseMode
 from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.filters import Command, CommandObject
 from aiogram.types import Message
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.common.schedule_update import update_college_schedule, update_university_schedule
-from app.common.utils import user_info
-from app.core.config import config
-from app.core.constants import GROUPS_SCHEDULE_PATH
+from app.clients.backend import BackendError, BackendUnavailableError
+from app.core import config
 from app.core.enums import UserRole
-from app.services.user import UserService
+from app.schemas.api import UserOut
+from app.tg.backend import backend
 from app.tg.filters import ChatTypeIdFilter
 from app.tg.markups import admin as kb
+from app.tg.user_info import user_info
 
 
 router = Router()
 log = structlog.get_logger()
 
 
-ADMIN_CHAT = ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.admin_chat_id)
+ADMIN_CHAT = ChatTypeIdFilter(chat_type=["group", "supergroup"], chat_id=config.telegram.admin_chat_id)
 TRACK_ARGS = {"start", "stop", "status"}
 
 
-async def _get_topic_user(msg: Message, session: AsyncSession) -> UserService | None:
+async def _get_topic_user(msg: Message) -> UserOut | None:
     """Возвращает пользователя, которому принадлежит топик, или отвечает админу, почему его нет."""
 
     if not msg.message_thread_id:
         await msg.answer("Команда работает только в топике пользователя")
         return None
 
-    service = await UserService.from_tg_topic(session, tg_topic_id=msg.message_thread_id)
-    if service is None:
+    user = await backend.user_by_tg_topic(msg.message_thread_id)
+    if user is None:
         await msg.answer("Этот топик не привязан ни к одному пользователю")
-    return service
+    return user
 
 
 @router.message(Command("menu"), ADMIN_CHAT)
@@ -49,28 +49,28 @@ async def menu_command_handler(msg: Message) -> None:
 async def university_handler(msg: Message) -> None:
     start = await msg.answer("Обновляю расписание университета...")
     try:
-        await update_university_schedule()
-    except Exception:
+        result = await backend.import_university()
+    except BackendError, BackendUnavailableError:
         await start.edit_text("Ошибка обновления базы данных расписания университета")
         log.exception("schedule.university_database_update_failed")
         return
-    await start.edit_text("База данных расписания университета обновлена")
+    await start.edit_text(f"База данных расписания университета обновлена, пар: {result.rows}")
 
 
 @router.message(Command("college"), ADMIN_CHAT)
 async def college_handler(msg: Message) -> None:
     start = await msg.answer("Обновляю расписание колледжа...")
     try:
-        await update_college_schedule()
-    except Exception:
+        result = await backend.import_college()
+    except BackendError, BackendUnavailableError:
         await start.edit_text("Ошибка обновления базы данных расписания колледжа")
         log.exception("schedule.college_database_update_failed")
         return
-    await start.edit_text("База данных расписания колледжа обновлена")
+    await start.edit_text(f"База данных расписания колледжа обновлена, пар: {result.rows}")
 
 
 @router.message(Command("track"), ADMIN_CHAT)
-async def track_command_handler(msg: Message, command: CommandObject, session: AsyncSession) -> None:
+async def track_command_handler(msg: Message, command: CommandObject) -> None:
     """Включает, выключает или показывает слежение за пользователем топика."""
 
     action = (command.args or "").strip().lower()
@@ -78,44 +78,42 @@ async def track_command_handler(msg: Message, command: CommandObject, session: A
         await msg.answer("Использование: /track start | stop | status")
         return
 
-    service = await _get_topic_user(msg, session)
-    if service is None:
+    user = await _get_topic_user(msg)
+    if user is None:
         return
 
     if action != "status":
-        await service.set_tg_tracking(action == "start")
+        user = await backend.update_user(user.platform, user.platform_user_id, tg_tracking=action == "start")
 
-    await msg.answer(f"Трекинг {'включён' if service.get_tg_tracking() else 'выключен'}")
+    await msg.answer(f"Трекинг {'включён' if user.tg_tracking else 'выключен'}")
 
 
 @router.message(Command("info"), ADMIN_CHAT)
-async def info_command_handler(msg: Message, session: AsyncSession) -> None:
-    """Присылает информацию о пользователе топика"""
-
-    service = await _get_topic_user(msg, session)
-    if service is not None:
-        await msg.answer(user_info(service), parse_mode=ParseMode.HTML)
+async def info_command_handler(msg: Message) -> None:
+    user = await _get_topic_user(msg)
+    if user is not None:
+        await msg.answer(user_info(user), parse_mode=ParseMode.HTML)
 
 
 @router.message(Command("teacher"), ADMIN_CHAT)
-async def teacher_command_handler(msg: Message, session: AsyncSession) -> None:
-    service = await _get_topic_user(msg, session)
-    if service is not None:
-        await service.set_user_role(UserRole.TEACHER)
+async def teacher_command_handler(msg: Message) -> None:
+    user = await _get_topic_user(msg)
+    if user is not None:
+        await backend.update_user(user.platform, user.platform_user_id, role=UserRole.TEACHER)
         await msg.answer("Тип пользователя изменён на <code>teacher</code>", parse_mode=ParseMode.HTML)
 
 
 @router.message(Command("student"), ADMIN_CHAT)
-async def student_command_handler(msg: Message, session: AsyncSession) -> None:
-    service = await _get_topic_user(msg, session)
-    if service is not None:
-        await service.set_user_role(UserRole.STUDENT)
+async def student_command_handler(msg: Message) -> None:
+    user = await _get_topic_user(msg)
+    if user is not None:
+        await backend.update_user(user.platform, user.platform_user_id, role=UserRole.STUDENT)
         await msg.answer("Тип пользователя изменён на <code>student</code>", parse_mode=ParseMode.HTML)
 
 
 @router.message(F.document, ADMIN_CHAT)
 async def file_handler(msg: Message) -> None:
-    """Ловит .docx-файлы с расписанием университета и сохраняет их в папку с расписанием групп."""
+    """Ловит .docx-файлы с расписанием университета и загружает их на бэкенд."""
 
     file_name = Path(msg.document.file_name or "").name
 
@@ -124,8 +122,9 @@ async def file_handler(msg: Message) -> None:
 
     try:
         if file_name and Path(file_name).suffix.lower() == ".docx":
-            GROUPS_SCHEDULE_PATH.mkdir(parents=True, exist_ok=True)
-            await msg.bot.download(msg.document, destination=GROUPS_SCHEDULE_PATH / file_name)
+            content = BytesIO()
+            await msg.bot.download(msg.document, destination=content)
+            await backend.upload_university_file(file_name, content.getvalue())
             msg.bot.collected_messages.append(file_name)
         else:
             msg.bot.collected_messages.append(f"Файл {file_name} нельзя заменить")
@@ -148,9 +147,7 @@ async def send_collected_messages(msg: Message) -> None:
 
 
 @router.message(ADMIN_CHAT)
-async def topic_message_handler(msg: Message, session: AsyncSession) -> None:
-    """Отправляет сообщение в личный топик пользователя"""
-
+async def topic_message_handler(msg: Message) -> None:
     if msg.text and (msg.text.startswith("/") or msg.text.startswith(".")):
         await msg.answer("Нет такой команды, но я тебя спас, не бойся")
         return
@@ -158,13 +155,13 @@ async def topic_message_handler(msg: Message, session: AsyncSession) -> None:
     if not msg.message_thread_id:
         return
 
-    service = await UserService.from_tg_topic(session, tg_topic_id=msg.message_thread_id)
-    if service is None:
+    user = await backend.user_by_tg_topic(msg.message_thread_id)
+    if user is None:
         return
 
     try:
         await msg.bot.copy_message(
-            chat_id=service.get_user_id(),
+            chat_id=user.platform_user_id,
             from_chat_id=msg.chat.id,
             message_id=msg.message_id,
         )

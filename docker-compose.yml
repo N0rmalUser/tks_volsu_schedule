@@ -1,16 +1,32 @@
+# Переменные — в .env: compose подставляет их, и каждый сервис получает только то, что ему нужно.
+# Справочники для первого запуска — в schedule.json: seed переносит их в базу, дальше они редактируются в админке
+# на http://localhost:8000/admin/.
+
+x-db-env: &db-env
+  POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+  POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+  POSTGRES_USER: ${POSTGRES_USER:-postgres}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+  POSTGRES_DB: ${POSTGRES_DB:-postgres}
+
+x-client-env: &client-env
+  TIMEZONE: ${TIMEZONE:-Europe/Moscow}
+  BACKEND_URL: ${BACKEND_URL:-http://backend:8000}
+  API_TOKEN: ${API_TOKEN:-}
+
 services:
   postgres:
     image: postgres:17
     container_name: schedule_postgres
-    env_file: .env
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-schedule_db}
-      POSTGRES_USER: ${POSTGRES_USER:-user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    # Docker публикует порты в обход ufw: на всех интерфейсах база была бы открыта в сеть.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"" ]
       interval: 5s
@@ -22,7 +38,8 @@ services:
       context: .
       target: migrations
     container_name: schedule_migrations
-    env_file: .env
+    environment:
+      <<: *db-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -33,25 +50,58 @@ services:
       context: .
       target: seed
     container_name: schedule_seed
-    env_file: .env
+    # Нужен только при первом запуске, пока справочников нет в базе.
+    environment:
+      <<: *db-env
+      TIMEZONE: ${TIMEZONE:-Europe/Moscow}
     depends_on:
       migrations:
         condition: service_completed_successfully
     restart: "no"
+
+  backend:
+    build:
+      context: .
+      target: backend
+    container_name: schedule_backend
+    environment:
+      <<: [ *db-env, *client-env ]
+      API_URL: ${API_URL:?задайте API_URL в .env}
+      API_KEY: ${API_KEY:?задайте API_KEY в .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
+      ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-12}
+      # Для ссылок из админки на топик пользователя в Telegram и диалог в VK.
+      ADMIN_CHAT_ID: ${ADMIN_CHAT_ID:-}
+      VK_GROUP_ID: ${VK_GROUP_ID:-}
+      LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-30}
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
   schedule_worker:
     build:
       context: .
       target: scheduler
     container_name: schedule_worker
-    env_file: .env
-    volumes:
-      - ./data:/app/data
+    environment:
+      <<: *client-env
+      COLLEGE_CRON: ${COLLEGE_CRON:-0 */3 * * *}
     depends_on:
-      migrations:
-        condition: service_completed_successfully
-      seed:
-        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 
   tg_bot:
@@ -59,14 +109,13 @@ services:
       context: .
       target: telegram
     container_name: schedule_tg_bot
-    env_file: .env
-    volumes:
-      - ./data:/app/data
+    environment:
+      <<: *client-env
+      TG_BOT_TOKEN: ${TG_BOT_TOKEN:?задайте TG_BOT_TOKEN в .env}
+      ADMIN_CHAT_ID: ${ADMIN_CHAT_ID:?задайте ADMIN_CHAT_ID в .env}
     depends_on:
-      migrations:
-        condition: service_completed_successfully
-      seed:
-        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 
   vk_bot:
@@ -74,14 +123,12 @@ services:
       context: .
       target: vk
     container_name: schedule_vk_bot
-    env_file: .env
-    volumes:
-      - ./data:/app/data
+    environment:
+      <<: *client-env
+      VK_BOT_TOKEN: ${VK_BOT_TOKEN:?задайте VK_BOT_TOKEN в .env}
     depends_on:
-      migrations:
-        condition: service_completed_successfully
-      seed:
-        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

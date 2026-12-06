@@ -3,8 +3,6 @@ from aiogram.filters import BaseFilter
 
 
 class ChatTypeIdFilter(BaseFilter):
-    """Фильтр, проверяющий тип чата и id, если указан, и возвращающий True или False"""
-
     def __init__(self, chat_type: list[str], chat_id: int | None = None) -> None:
         self.chat_id = chat_id
         self.chat_type = chat_type

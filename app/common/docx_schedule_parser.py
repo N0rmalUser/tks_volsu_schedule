@@ -5,15 +5,13 @@ from pathlib import Path
 from docx import Document
 from docx.table import _Row
 
-from app.core.config import config
 from app.core.constants import DAYS_OF_WEEK, GROUPS_SCHEDULE_PATH, LESSON_BY_START_TIME
 from app.core.enums import WeekType
 from app.schemas.schedule import ScheduleRow
+from app.services import schedule_config
 
 
 def _parse_info(text: str) -> dict[str, str | list[str] | list[None] | None] | None:
-    """Парсит содержимое ячейки расписания."""
-
     if not text:
         return None
 
@@ -90,7 +88,7 @@ def _parse_info(text: str) -> dict[str, str | list[str] | list[None] | None] | N
 
     teachers_raw = [t.strip() for t in re.split(r"\s*,\s*", rest) if t.strip()]
 
-    correct_names = {wrong: correct for correct, wrong in config.aliases.items()}
+    correct_names = {wrong: correct for correct, wrong in schedule_config.current().aliases.items()}
     teachers = [correct_names.get(t, t) for t in teachers_raw]
 
     return {
@@ -277,9 +275,7 @@ def _build_rows_for_cell(
         teachers = info["teachers"]
         classroom = info["classroom"]
 
-        # Один преподаватель - одна запись.
-        # Если в ячейке несколько преподавателей,
-        # создаём несколько ScheduleRow.
+        # Несколько преподавателей в ячейке — несколько ScheduleRow.
 
         if not teachers:
             teachers = [None]
@@ -302,8 +298,6 @@ def _build_rows_for_cell(
 
 
 def parse_university_schedule() -> list[ScheduleRow]:
-    """Парсит все DOCX-файлы расписания."""
-
     result: list[ScheduleRow] = []
     files = sorted(GROUPS_SCHEDULE_PATH.glob("*.docx"))
 
@@ -358,7 +352,6 @@ def parse_university_schedule() -> list[ScheduleRow]:
                     single_column=single_column,
                 )
                 if pair is not None:
-                    # Числитель.
                     result.extend(
                         _build_rows_for_cell(
                             group_name=group_name,
@@ -369,7 +362,6 @@ def parse_university_schedule() -> list[ScheduleRow]:
                         ),
                     )
 
-                    # Знаменатель.
                     pair_left = pair.cells[col1].text
                     pair_right = pair.cells[col2].text if col2 is not None and col2 < len(pair.cells) else ""
                     entries = _process_group_cells(

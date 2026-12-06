@@ -4,8 +4,7 @@ from vkbottle.bot import BotLabeler
 from vkbottle_types.events import GroupEventType, GroupTypes
 
 from app.core.enums import Platform, UserRole
-from app.database.session import session_scope
-from app.services.user import UserService
+from app.vk.backend import backend
 from app.vk.markups import directions, group_menu, teacher_menu, teachers
 
 
@@ -40,16 +39,14 @@ async def role_command_handler(event: GroupTypes.MessageReply) -> None:
     api = event.ctx_api
     user_id = msg.peer_id
 
-    async with session_scope() as session:
-        service = await UserService.create(session, Platform.VK, user_id)
-        old_role = service.get_user_role()
-        await service.set_user_role(role)
+    # Бэкенд сам пишет в лог прежнюю роль (user.updated).
+    await backend.update_user(Platform.VK, user_id, role=role)
+    directory = await backend.directory()
 
     log.info(
         "admin.role_changed",
         admin_id=msg.admin_author_id,
         target_user_id=user_id,
-        old_role=old_role,
         role=role,
     )
 
@@ -70,5 +67,5 @@ async def role_command_handler(event: GroupTypes.MessageReply) -> None:
         peer_id=user_id,
         random_id=0,
         message="Выбери себя:",
-        keyboard=teachers() if is_teacher else directions(),
+        keyboard=teachers(directory) if is_teacher else directions(directory),
     )

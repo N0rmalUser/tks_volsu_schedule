@@ -8,11 +8,11 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from app.core.config import config
+from app.core import config
 
 
 engine: AsyncEngine = create_async_engine(
-    config.database_url,
+    config.database.database_url,
     echo=False,
     pool_pre_ping=True,
 )

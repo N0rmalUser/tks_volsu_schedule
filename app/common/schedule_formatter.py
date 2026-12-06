@@ -1,7 +1,8 @@
 import re
 
 from app.core.constants import DAY_NAMES, DEFAULT_TIME_SYMBOL, LESSON_BY_NUMBER, LESSON_LABELS, TIME_SYMBOLS
-from app.core.enums import WeekType
+from app.core.enums import Keyboard, WeekType
+from app.schemas.api import DaySchedule, TeacherDaySchedule
 from app.schemas.schedule import ScheduleEntry
 
 
@@ -50,6 +51,21 @@ def _subgroup_line(entry: ScheduleEntry, emoji: str) -> str:
 
 
 class ScheduleFormatter:
+    @staticmethod
+    def from_api(target: Keyboard, schedule: DaySchedule) -> str:
+        """Форматирует расписание, полученное от бэкенда."""
+
+        day, week, name = schedule.day_of_week, schedule.week_type, schedule.target.name
+
+        if target == Keyboard.TEACHER and isinstance(schedule, TeacherDaySchedule):
+            teacher_entries = [(lesson.to_entry(day), lesson.is_own) for lesson in schedule.lessons]
+            return ScheduleFormatter.teacher(day_of_week=day, week_type=week, entries=(name, teacher_entries))
+
+        entries = [lesson.to_entry(day) for lesson in schedule.lessons]
+        if target == Keyboard.ROOM:
+            return ScheduleFormatter.room(day_of_week=day, week_type=week, entries=(name, entries))
+        return ScheduleFormatter.group(day_of_week=day, week_type=week, entries=(name, entries))
+
     @staticmethod
     def _header(title: str, day: int, week: WeekType) -> str:
         return f"{DAY_NAMES[day]}       {WEEK_NAMES.get(week, '')}\n{title}\n\n"

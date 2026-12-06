@@ -17,3 +17,4 @@ __pycache__/
 **.db
 **.docx
 **.html
+!app/api/panel/*.html

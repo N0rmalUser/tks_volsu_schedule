@@ -17,7 +17,6 @@ dependencies = [
 [dependency-groups]
 telegram = [
     "aiogram>=3.31.0",
-    "python-docx>=1.2.0",
 ]
 
 vk = [
@@ -26,11 +25,18 @@ vk = [
 
 scheduler = [
     "apscheduler>=3.11.3,<4",
-    "python-docx>=1.2.0",
 ]
 
 migrations = [
     "alembic>=1.20.1",
+]
+
+backend = [
+    "fastapi>=0.165.2",
+    # python-docx разбирает загруженные docx через lxml: версии до 6.1.0 с известными уязвимостями.
+    "lxml>=6.1.0",
+    "python-docx>=1.2.0",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 dev = [
