@@ -1,7 +1,7 @@
 """Настройки приложения.
 
-Переменные лежат в .env в корне проекта. Справочники расписания — не здесь: при первом запуске seed переносит их в базу
-из schedule.json (см. app/services/schedule_config.py).
+Переменные лежат в .env в корне проекта. Справочники расписания — не здесь: они хранятся в базе
+и заполняются в админке (см. app/services/schedule_config.py).
 
 docker-compose.yml раздаёт каждому сервису только нужные ему переменные, поэтому настройки разбиты по областям и
 создаются при первом обращении: `config.telegram` проверяет только переменные Telegram, и VK-боту не нужен
@@ -34,7 +34,7 @@ class CommonSettings(_Settings):
 
 
 class DatabaseSettings(_Settings):
-    """migrations, seed, backend."""
+    """migrations, backend."""
 
     postgres_host: str = "postgres"
     postgres_port: int = 5432

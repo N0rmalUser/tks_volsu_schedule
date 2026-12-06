@@ -19,10 +19,3 @@ class SettingRepository(BaseRepository):
             .on_conflict_do_update(index_elements=[Setting.key], set_={"value": value, "updated_at": func.now()})
         )
         await self.session.execute(stmt)
-
-    async def add_if_missing(self, key: str, value: dict[str, Any]) -> bool:
-        """Сохраняет значение, только если ключа ещё нет. Возвращает True, если сохранило."""
-
-        stmt = insert(Setting).values(key=key, value=value).on_conflict_do_nothing(index_elements=[Setting.key])
-        result = await self.session.execute(stmt)
-        return bool(result.rowcount)

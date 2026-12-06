@@ -1,6 +1,5 @@
 # Переменные — в .env: compose подставляет их, и каждый сервис получает только то, что ему нужно.
-# Справочники для первого запуска — в schedule.json: seed переносит их в базу, дальше они редактируются в админке
-# на http://localhost:8000/admin/.
+# Справочники (группы, преподаватели, аудитории) заполняются в админке на http://localhost:8000/admin/.
 
 x-db-env: &db-env
   POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
@@ -45,20 +44,6 @@ services:
         condition: service_healthy
     restart: "no"
 
-  seed:
-    build:
-      context: .
-      target: seed
-    container_name: schedule_seed
-    # Нужен только при первом запуске, пока справочников нет в базе.
-    environment:
-      <<: *db-env
-      TIMEZONE: ${TIMEZONE:-Europe/Moscow}
-    depends_on:
-      migrations:
-        condition: service_completed_successfully
-    restart: "no"
-
   backend:
     build:
       context: .
@@ -81,8 +66,6 @@ services:
       - "127.0.0.1:8000:8000"
     depends_on:
       migrations:
-        condition: service_completed_successfully
-      seed:
         condition: service_completed_successfully
     healthcheck:
       test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)" ]

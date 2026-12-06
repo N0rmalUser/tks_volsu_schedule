@@ -31,14 +31,6 @@ COPY alembic.ini ./
 
 CMD ["alembic", "upgrade", "head"]
 
-FROM common AS seed
-
-COPY app/seed ./app/seed
-# schedule.json может и не быть (справочники уже в базе): шаблон с примером гарантирует, что COPY не упадёт.
-COPY schedule.example.json schedule*.json ./
-
-CMD ["python", "-m", "app.seed"]
-
 # Воркер, как и боты, не ходит в базу: по cron он вызывает импорт на бэкенде.
 FROM base AS scheduler
 
