@@ -60,6 +60,7 @@ services:
       ADMIN_CHAT_ID: ${ADMIN_CHAT_ID:-}
       VK_GROUP_ID: ${VK_GROUP_ID:-}
       LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-30}
+      FORWARDED_ALLOW_IPS: "*"
     volumes:
       - ./data:/app/data
     ports:
