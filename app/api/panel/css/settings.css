@@ -116,8 +116,15 @@
 @media (max-width: 640px) {
     .tile { padding: 4px 24px; }
     .tiles { gap: 4px; }
+    /* Поле добавления не кнопка клавиатуры бота: на узком экране ему нужна вся строка. */
+    .tile.add { grid-column: 1 / -1; }
     .save-bar { left: 8px; right: 8px; transform: none; border-radius: var(--radius); }
     .save-bar span { flex: 1; font-size: 13px; }
+}
+
+/* На тач-экране наведения нет — крестик удаления виден всегда. */
+@media (hover: none) {
+    .tile .x, .person .x { opacity: 1; }
 }
 
 .segmented button:not(.on) .frac::before, .segmented button:not(.on) .frac::after { background: var(--border-strong); }

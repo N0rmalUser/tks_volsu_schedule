@@ -134,6 +134,17 @@ svg.chart .column:hover path, svg.chart .column:hover rect:not(.hit) { filter: b
 .uptime span:hover { filter: brightness(1.25); }
 .uptime-axis { display: flex; justify-content: space-between; font-size: 11px; line-height: 16px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
 
+/* Телефон: сервисы друг под другом, без запаса под перенос подписи — пульт помещается в экран. */
+@media (max-width: 560px) {
+    .console { margin-bottom: 24px; }
+    .console-head { padding: 16px 16px 0; }
+    .service { padding: 12px 16px 16px; }
+    .service .label { min-height: 0; margin: 0 0 8px; }
+    .uptime span { height: 20px; }
+    .main-chart { padding: 16px; }
+    .lists > section { padding: 16px; }
+}
+
 
 .log-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .log-list li { display: grid; grid-template-columns: 112px auto auto 1fr; align-items: center; gap: 12px; font-size: 14px; min-width: 0; }

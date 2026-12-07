@@ -294,6 +294,14 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .stat small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .stat.lead b { color: var(--accent-ink); }
 
+/* Телефон: ровно две колонки, непарная последняя ячейка тянется на всю ширину, без пустой клетки. */
+@media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat { padding: 16px; }
+    .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .stat b { font-size: 28px; line-height: 36px; }
+}
+
 /* Числитель и знаменатель: дробь, у которой горит текущая половина. */
 .frac { display: inline-grid; grid-template-rows: 5px 5px; gap: 2px; width: 12px; flex: none; }
 .frac::before, .frac::after { content: ""; border-radius: 1px; background: var(--border-strong); }

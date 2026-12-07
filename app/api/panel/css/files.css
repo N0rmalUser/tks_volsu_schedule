@@ -41,3 +41,16 @@
 .file:has(a:hover) { border-color: var(--border-strong); }
 
 #files .two-cols { margin-bottom: 16px; }
+
+/* На тач-экране перетаскивать нечего: зона — просто кнопка выбора файлов. */
+.dropzone .touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+    .dropzone .mouse { display: none; }
+    .dropzone .touch { display: inline; }
+}
+
+@media (max-width: 560px) {
+    .files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .file { padding: 8px 4px 8px 12px; }
+    .dropzone { padding: 16px; }
+}

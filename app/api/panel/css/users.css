@@ -97,6 +97,56 @@ dl.info dd { margin: 0; }
 table.users { min-width: 880px; }
 
 @media (max-width: 640px) {
-    .drawer { right: 8px; top: 64px; }
     .filters input[type="search"] { width: 100%; }
+    main .filters select { max-width: none; flex: 1 1 100%; }
+
+    /* Карточка пользователя — на весь экран, как отдельный экран приложения. */
+    .drawer {
+        inset: 0;
+        width: auto;
+        max-width: none;
+        max-height: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+        z-index: 40;
+    }
+    .drawer .close { top: 8px; right: 8px; width: 40px; height: 40px; }
+    .drawer h2 { padding-right: 40px; }
+
+    /*
+     * Таблица превращается в список: строка — две линии.
+     * Сверху платформа, ID и когда писал; снизу роль, чьё расписание и когда пришёл.
+     * Из шапки остаются только кнопки сортировки.
+     */
+    #users-table { overflow: visible; }
+    table.users { min-width: 0; display: block; }
+    table.users colgroup { display: none; }
+    table.users thead, table.users tbody { display: block; }
+    table.users thead tr { display: flex; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    table.users th { display: none; height: auto; padding: 0; border: none; }
+    table.users th:has(.sort) { display: block; }
+    table.users th .sort { margin-left: 0; }
+    table.users tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas: "platform id seen" "role target age";
+        align-items: center;
+        gap: 4px 8px;
+        margin: 0 -8px;
+        padding: 12px 8px;
+        border-radius: var(--radius);
+        border-bottom: 1px solid var(--border);
+    }
+    table.users tbody tr:last-child { border-bottom: none; }
+    table.users td { display: block; height: auto; padding: 0; border: none; min-width: 0; }
+    table.users td:nth-child(1) { grid-area: platform; }
+    table.users td:nth-child(2) { grid-area: id; }
+    table.users td:nth-child(3) { grid-area: role; }
+    table.users td:nth-child(4) { grid-area: target; color: var(--text-2); font-size: 13px; }
+    table.users td.seen { grid-area: seen; text-align: right; font-size: 13px; }
+    table.users td.age { grid-area: age; text-align: right; font-size: 12px; color: var(--muted); }
+    table.users td.age::before { content: "первый раз "; }
+    table.users .blocked-dot { position: static; display: inline-block; margin: 0 6px 0 0; vertical-align: 1px; }
 }

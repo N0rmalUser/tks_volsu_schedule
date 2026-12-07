@@ -32,7 +32,8 @@ export async function show(root) {
             <div class="card-head"><h2>Файлы университета</h2><span class="label">${files.length} шт.</span></div>
             <label class="dropzone" id="dropzone">
                 <input type="file" accept=".docx" multiple hidden>
-                Перетащите docx-файлы сюда или <u>выберите на компьютере</u>
+                <span class="mouse">Перетащите docx-файлы сюда или <u>выберите на компьютере</u></span>
+                <span class="touch"><u>Выбрать docx-файлы</u></span>
             </label>
             <div id="upload-banner"></div>
             ${files.length

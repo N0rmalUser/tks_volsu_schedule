@@ -93,23 +93,25 @@ body:has(> .sidebar:not([hidden])) { padding-left: var(--sidebar-w); }
 .logout:hover { color: var(--danger); background: color-mix(in oklab, var(--danger) 12%, transparent); }
 .logout:hover .icon { color: currentColor; }
 
-/* Свёрнутая панель: 64px, все значки в одной колонке по центру, подписи во всплывающих title. */
-:root.sidebar-collapsed .sidebar { padding-inline: 12px; }
-:root.sidebar-collapsed .sidebar-head { justify-content: center; }
-:root.sidebar-collapsed .brand,
-:root.sidebar-collapsed .sidebar nav a span,
-:root.sidebar-collapsed .logout span,
-:root.sidebar-collapsed .week-name,
-:root.sidebar-collapsed .week .date { display: none; }
-:root.sidebar-collapsed .collapse .chevron { transform: scaleX(-1); }
-:root.sidebar-collapsed .sidebar nav a,
-:root.sidebar-collapsed .logout { justify-content: center; padding: 0; }
-:root.sidebar-collapsed .week a { display: flex; justify-content: center; padding: 12px 0; }
-:root.sidebar-collapsed .theme { --compact: 1; display: flex; padding: 0; background: none; }
-:root.sidebar-collapsed .theme button:not(.on) { display: none; }
-:root.sidebar-collapsed .theme button.on { flex: 1; height: 36px; padding: 0; background: none; box-shadow: none; color: var(--text-2); }
-:root.sidebar-collapsed .theme button.on:hover { background: var(--surface); color: var(--text); }
-:root.sidebar-collapsed .theme button.on span { display: none; }
+/* Свёрнутая панель: 64px, все значки в одной колонке по центру, подписи во всплывающих title. Только на широком экране: на узком панель становится строкой. */
+@media (min-width: 901px) {
+    :root.sidebar-collapsed .sidebar { padding-inline: 12px; }
+    :root.sidebar-collapsed .sidebar-head { justify-content: center; }
+    :root.sidebar-collapsed .brand,
+    :root.sidebar-collapsed .sidebar nav a span,
+    :root.sidebar-collapsed .logout span,
+    :root.sidebar-collapsed .week-name,
+    :root.sidebar-collapsed .week .date { display: none; }
+    :root.sidebar-collapsed .collapse .chevron { transform: scaleX(-1); }
+    :root.sidebar-collapsed .sidebar nav a,
+    :root.sidebar-collapsed .logout { justify-content: center; padding: 0; }
+    :root.sidebar-collapsed .week a { display: flex; justify-content: center; padding: 12px 0; }
+    :root.sidebar-collapsed .theme { --compact: 1; display: flex; padding: 0; background: none; }
+    :root.sidebar-collapsed .theme button:not(.on) { display: none; }
+    :root.sidebar-collapsed .theme button.on { flex: 1; height: 36px; padding: 0; background: none; box-shadow: none; color: var(--text-2); }
+    :root.sidebar-collapsed .theme button.on:hover { background: var(--surface); color: var(--text); }
+    :root.sidebar-collapsed .theme button.on span { display: none; }
+}
 
 main { max-width: 1440px; margin: 0 auto; padding: 32px 40px 96px; }
 
@@ -160,8 +162,45 @@ body:has(> .sidebar:not([hidden])) .save-bar { left: calc(50% + var(--sidebar-w)
     main { padding: 20px 16px 96px; }
 }
 
+/*
+ * Телефон: разделы уходят в нижнюю панель под большой палец, с подписями.
+ * Сверху остаются название, неделя, тема и выход.
+ */
 @media (max-width: 560px) {
-    .sidebar nav a span, .week-name { display: none; }
+    .sidebar { gap: 12px; }
+    .sidebar-head { display: flex; min-height: 36px; }
+    .brand { padding: 0 4px; }
+    .collapse { display: none; }
+    .week a { column-gap: 8px; }
+
+    .sidebar nav {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+        background: var(--bg-deep);
+        border-top: 1px solid var(--border);
+    }
+    .sidebar nav a { flex-direction: column; justify-content: center; gap: 4px; height: 52px; padding: 0; font-size: 11px; line-height: 12px; }
+    .sidebar nav a .icon { width: 18px; height: 18px; }
+    .sidebar nav a.active { background: none; box-shadow: none; }
+    .sidebar nav a:hover { background: none; }
+
+    main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    body:has(> .sidebar:not([hidden])) .save-bar { bottom: calc(68px + env(safe-area-inset-bottom)); }
+
     .card { padding: 16px; }
     h1 { font-size: 24px; line-height: 32px; margin-bottom: 16px; }
+
+    /* Фильтры — одной строкой с прокруткой, а не кнопками, переносящимися внутри дорожки. */
+    .segmented:not(.big) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .segmented button { flex: none; }
+}
+
+/* На телефоне поле меньше 16px iOS увеличивает при фокусе, и страница съезжает. */
+@media (max-width: 560px) and (pointer: coarse) {
+    input:not([type="checkbox"]), select { font-size: 16px; }
 }
