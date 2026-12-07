@@ -1,6 +1,22 @@
 # CHANGELOG
 
 
+## v2.2.0 (2026-12-07)
+
+### Bug Fixes
+
+- Исправлена ошибка, когда панель работала только на localhost
+  ([`5a39dd6`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/5a39dd6ab45440ec47984bc362aac1ef605a80c5))
+
+### Features
+
+- Добавлена адаптация под телефоны
+  ([`145df45`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/145df45c83edd3bf812d41b3f13fb04299599998))
+
+- Редизайн панели + добавление последнего использования бота
+  ([`1efd501`](https://github.com/N0rmalUser/tks_volsu_schedule/commit/1efd5013f0d6461da2f877329795cc3e6f72a196))
+
+
 ## v2.1.0 (2026-12-06)
 
 ### Bug Fixes
