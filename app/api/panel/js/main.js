@@ -6,8 +6,10 @@ import { metricsPage } from "./pages/metrics.js";
 import { schedulePage } from "./pages/schedule/index.js";
 import { usersPage } from "./pages/users.js";
 import { addRoute, canLeave, route, setLeaveGuard } from "./router.js";
+import { setupChrome } from "./theme.js";
 
-const topbar = document.querySelector(".topbar");
+const topbar = document.querySelector(".sidebar");
+setupChrome();
 
 addRoute("/metrics", "metrics", metricsPage);
 addRoute("/logs", "logs", logsPage);

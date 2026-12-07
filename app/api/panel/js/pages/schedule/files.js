@@ -42,7 +42,7 @@ export async function show(root) {
                     </a>
                     <button class="x" data-delete="${file.name}" title="Удалить" aria-label="Удалить ${file.name}">×</button>
                 </div>`)}</div>`
-                : h`<p class="empty">Файлов пока нет.</p>`}
+                : h`<p class="empty">Файлов пока нет</p>`}
         </div>
     `, root);
 

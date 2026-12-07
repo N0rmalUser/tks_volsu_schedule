@@ -82,6 +82,12 @@ const EVENT_NAMES = {
 
 export const eventName = (event) => EVENT_NAMES[event] ?? event;
 
+/** Когда пользовался ботом: «12 мин назад» в пределах суток, дальше «вчера», «5 дн. назад», «3 мес. назад». */
+export function formatSeen(value) {
+    if (!value) return "нет данных";
+    return Date.now() - new Date(value) < 86_400_000 ? formatAgo(value) : formatAge(value);
+}
+
 /** «14:05:32» сегодня, «5 дек, 14:05» — в другие дни. */
 export function formatTime(value) {
     const date = new Date(value);

@@ -45,7 +45,7 @@ export function render(key) {
                         <input class="chip-input" data-add-value="${key}" data-key="${name}" ${listAttr(meta.valueList)} placeholder="+ добавить">`
                     : h`<span class="chip plain">${value}</span>`}
                 <button type="button" class="x" data-remove-entry="${key}" data-key="${name}" title="Удалить строку">×</button>
-            </div>`) : h`<p class="empty">Пока пусто.</p>`}
+            </div>`) : h`<p class="empty">Пока пусто</p>`}
         </div>
         <form class="add-form" data-add-entry="${key}">
             <input name="key" ${listAttr(meta.keyList)} placeholder="${meta.keyLabel}" required>

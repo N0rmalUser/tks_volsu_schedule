@@ -115,6 +115,7 @@ class UserOut(BaseModel):
         ),
     )
     created_at: datetime
+    last_seen_at: datetime | None = Field(description="Последнее сообщение или нажатие кнопки в боте.")
     bot_blocked: bool
     tg_topic_id: int | None = Field(description="Топик пользователя в админском чате Telegram.")
     tg_tracking: bool = Field(description="Пересылать ли действия пользователя в его топик.")

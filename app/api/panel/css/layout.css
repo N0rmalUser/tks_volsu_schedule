@@ -1,71 +1,167 @@
-.topbar {
+/* Свёрнутая панель — только значки; ширину берут и панель, и отступ рабочей области. */
+:root.sidebar-collapsed { --sidebar-w: 64px; }
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar-w);
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 24px;
-    padding: 0 24px;
-    height: 56px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
+    padding: 16px 12px;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border);
     z-index: 10;
 }
-.brand { font-weight: 600; }
-.topbar nav { display: flex; gap: 4px; flex: 1; }
-.topbar nav a { padding: 6px 14px; border-radius: 999px; color: var(--muted); white-space: nowrap; }
-.topbar nav a:hover { text-decoration: none; color: var(--text); }
-.topbar nav a.active { color: var(--accent); background: var(--accent-soft); }
+body:has(> .sidebar:not([hidden])) { padding-left: var(--sidebar-w); }
 
-.week { padding-right: 20px; border-right: 1px solid var(--border); }
-.week:empty { display: none; }
-.week a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; white-space: nowrap; }
-.week a:hover { color: var(--text); text-decoration: none; }
-.week b {
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-}
+.sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.brand { display: grid; padding: 0 8px; min-width: 0; }
+.brand b { font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; }
 
-.logout {
-    display: inline-flex;
+/* Кнопки панели: значок в колонке шириной 40, подпись с фиксированным отступом. */
+.collapse, .logout, .theme button, .sidebar nav a {
+    display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-color: transparent;
+    gap: 12px;
+    height: 36px;
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--radius);
     background: none;
-    color: var(--muted);
+    color: var(--text-2);
+    white-space: nowrap;
+    transition: background-color .15s var(--ease), color .15s var(--ease);
 }
-.logout:hover { color: var(--danger); background: rgb(220 38 38 / .1); border-color: transparent; }
+.collapse { width: 40px; flex: none; justify-content: center; padding: 0; color: var(--muted); }
+.collapse:hover { color: var(--text); background: var(--surface); }
+.collapse .chevron { transition: transform .2s var(--ease); transform-origin: 14.5px 12px; }
 
-main { max-width: 1100px; margin: 0 auto; padding: 24px 24px 96px; }
+.sidebar nav { display: grid; gap: 2px; }
+.sidebar nav a { position: relative; }
+.sidebar nav a .icon { color: var(--muted); transition: color .15s var(--ease); }
+.sidebar nav a:hover { text-decoration: none; color: var(--text); background: var(--surface); }
+.sidebar nav a.active { color: var(--text); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.sidebar nav a.active .icon { color: var(--accent); }
+.sidebar nav a.active::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 0 2px 2px 0;
+    background: var(--accent);
+}
+
+.sidebar-foot { margin-top: auto; display: grid; gap: 8px; }
+
+/* Неделя в боте: крупная дробь, название и сегодняшняя дата. */
+.week:empty { display: none; }
+.week a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    transition: border-color .15s var(--ease);
+}
+.week a:hover { text-decoration: none; border-color: var(--border-strong); }
+.week .frac { grid-row: span 2; width: 16px; grid-template-rows: 8px 8px; gap: 3px; }
+.week .frac::before, .week .frac::after { border-radius: 2px; }
+.week-name { font-size: 14px; font-weight: 500; white-space: nowrap; }
+.week .date { font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+
+/* Тема: три кнопки в одной дорожке; в свёрнутой панели видна только текущая и переключает по кругу. */
+.theme { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border-radius: 10px; background: var(--border); }
+.theme button { height: 28px; padding: 0; gap: 4px; justify-content: center; font-size: 12px; color: var(--muted); }
+.theme button span { display: none; }
+.theme button:hover { color: var(--text); background: none; }
+.theme button.on { color: var(--text); background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / .16), inset 0 0 0 1px var(--border-strong); }
+.theme button.on span { display: inline; }
+.theme button.on { padding: 0 8px; }
+.theme:has([data-theme="system"].on) { grid-template-columns: 2fr 1fr 1fr; }
+.theme:has([data-theme="light"].on) { grid-template-columns: 1fr 2fr 1fr; }
+.theme:has([data-theme="dark"].on) { grid-template-columns: 1fr 1fr 2fr; }
+
+.logout { width: 100%; }
+.logout .icon { color: var(--muted); }
+.logout:hover { color: var(--danger); background: color-mix(in oklab, var(--danger) 12%, transparent); }
+.logout:hover .icon { color: currentColor; }
+
+/* Свёрнутая панель: 64px, все значки в одной колонке по центру, подписи во всплывающих title. */
+:root.sidebar-collapsed .sidebar { padding-inline: 12px; }
+:root.sidebar-collapsed .sidebar-head { justify-content: center; }
+:root.sidebar-collapsed .brand,
+:root.sidebar-collapsed .sidebar nav a span,
+:root.sidebar-collapsed .logout span,
+:root.sidebar-collapsed .week-name,
+:root.sidebar-collapsed .week .date { display: none; }
+:root.sidebar-collapsed .collapse .chevron { transform: scaleX(-1); }
+:root.sidebar-collapsed .sidebar nav a,
+:root.sidebar-collapsed .logout { justify-content: center; padding: 0; }
+:root.sidebar-collapsed .week a { display: flex; justify-content: center; padding: 12px 0; }
+:root.sidebar-collapsed .theme { --compact: 1; display: flex; padding: 0; background: none; }
+:root.sidebar-collapsed .theme button:not(.on) { display: none; }
+:root.sidebar-collapsed .theme button.on { flex: 1; height: 36px; padding: 0; background: none; box-shadow: none; color: var(--text-2); }
+:root.sidebar-collapsed .theme button.on:hover { background: var(--surface); color: var(--text); }
+:root.sidebar-collapsed .theme button.on span { display: none; }
+
+main { max-width: 1440px; margin: 0 auto; padding: 32px 40px 96px; }
 
 .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-card);
     padding: 20px;
     margin-bottom: 16px;
 }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .grow { flex: 1; }
 .two-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
 .two-cols > .card { margin-bottom: 0; }
 
-@media (max-width: 640px) {
-    .topbar { flex-wrap: wrap; height: auto; gap: 4px 8px; padding: 8px; }
-    .brand { display: none; }
-    .topbar nav { overflow-x: auto; scrollbar-width: none; }
-    .topbar nav a { padding: 6px 10px; }
-    .week { order: 3; flex-basis: 100%; padding-left: 10px; border-right: none; }
-    .week a { font-size: 13px; }
-    .logout { padding: 6px 8px; }
+/* Плавающая панель сохранения — по центру рабочей области, а не всего окна. */
+body:has(> .sidebar:not([hidden])) .save-bar { left: calc(50% + var(--sidebar-w) / 2); }
+
+@media (max-width: 900px) {
+    .sidebar {
+        position: sticky;
+        inset: 0 0 auto;
+        width: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    body:has(> .sidebar:not([hidden])) { padding-left: 0; }
+    body:has(> .sidebar:not([hidden])) .save-bar { left: 8px; }
+    .sidebar-head, .sidebar nav a.active::before { display: none; }
+    .sidebar nav { display: flex; }
+    .sidebar nav a { gap: 8px; }
+    .sidebar-foot { margin: 0 0 0 auto; display: flex; align-items: center; gap: 4px; }
+    .week a { padding: 4px 8px; border: none; background: none; }
+    .week .date { display: none; }
+    .theme { --compact: 1; display: flex; padding: 0; background: none; }
+    .theme button:not(.on) { display: none; }
+    .theme button.on { width: 36px; height: 36px; padding: 0; background: none; box-shadow: none; }
+    .theme button.on span { display: none; }
+    .logout { width: auto; }
     .logout span { display: none; }
-    main { padding: 16px 10px 96px; }
-    .card { padding: 14px; }
+    main { padding: 20px 16px 96px; }
+}
+
+@media (max-width: 560px) {
+    .sidebar nav a span, .week-name { display: none; }
+    .card { padding: 16px; }
+    h1 { font-size: 24px; line-height: 32px; margin-bottom: 16px; }
 }

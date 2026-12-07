@@ -10,7 +10,7 @@ export function render() {
     const entries = Object.entries(settings.state.students);
     return h`<div class="card">
         <h2>Сотрудники-студенты</h2>
-        <p class="hint">В расписании сотрудника показываются и пары указанной группы.</p>
+        <p class="hint">В расписании сотрудника показываются и пары указанной группы</p>
         <div class="entries">
             ${entries.length ? entries.map(([name, value]) => {
                 const { group, subgroup } = splitGroup(value);
@@ -20,7 +20,7 @@ export function render() {
                     ${subgroup ? h`<span class="chip plain">${subgroup} подгруппа</span>` : ""}
                     <button type="button" class="x" data-remove-student="${name}" title="Удалить строку">×</button>
                 </div>`;
-            }) : h`<p class="empty">Пока пусто.</p>`}
+            }) : h`<p class="empty">Пока пусто</p>`}
         </div>
         <form class="add-form" data-add-student>
             <input name="name" list="dl-people" placeholder="ФИО сотрудника" required>

@@ -82,6 +82,13 @@ class User(Base):
         nullable=False,
     )
 
+    # Последнее сообщение или нажатие кнопки в боте; обновляется по логам ботов (bot.update).
+    last_seen_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+        index=True,
+    )
+
     teacher: Mapped[Teacher | None] = relationship(
         foreign_keys=[teacher_id],
     )

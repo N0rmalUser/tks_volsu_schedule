@@ -1,12 +1,30 @@
 import { api } from "../api.js";
 import { $, $$, attr, h, render } from "../dom.js";
-import { formatAge, formatDate, plural, PLATFORM_NAMES, ROLE_NAMES } from "../format.js";
+import { formatAge, formatDate, formatSeen, plural, PLATFORM_NAMES, ROLE_NAMES } from "../format.js";
 import { openUserCard, userTarget } from "./user-card.js";
 
 const PAGE_SIZE = 50;
+const full = (value) => Math.round(value ?? 0).toLocaleString("ru-RU");
 const TEACHERS = ["преподаватель", "преподавателя", "преподавателей"];
 
-const filters = { platform: "", role: "", bot_blocked: "", search: "", offset: 0 };
+const filters = { platform: "", role: "", bot_blocked: "", search: "", sort: "created_at", order: "desc", offset: 0 };
+
+// Столбцы, по которым сортирует бэкенд. Первое нажатие — по убыванию (новые и недавние сверху), второе — наоборот.
+const SORT_ARROWS = {
+    desc: h`<path d="M12 5v14M19 12l-7 7-7-7"/>`,
+    asc: h`<path d="M12 19V5M5 12l7-7 7 7"/>`,
+    none: h`<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>`,
+};
+
+function sortHeader(key, title) {
+    const active = filters.sort === key;
+    const direction = active ? filters.order : "none";
+    const hint = active && filters.order === "desc" ? "по убыванию" : active ? "по возрастанию" : "не отсортировано";
+    return h`<th aria-sort="${active ? (filters.order === "desc" ? "descending" : "ascending") : "none"}">
+        <button type="button" class="sort${active ? " on" : ""}" data-sort="${key}" title="${title}: ${hint}">
+            ${title}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${SORT_ARROWS[direction]}</svg>
+        </button></th>`;
+}
 let page = null;
 let links = null;
 let selectedKey = null;
@@ -27,10 +45,10 @@ function statTiles(stats) {
     const sum = (map) => Object.values(map).reduce((a, b) => a + b, 0);
     const teachers = (n) => h`<small>${n ? `из них ${plural(n, TEACHERS)}` : "преподавателей нет"}</small>`;
     return h`<div class="stats">
-        <div class="stat"><b>${sum(stats.users_by_platform)}</b><span>всего</span>${teachers(sum(stats.teachers_by_platform))}</div>
-        <div class="stat"><b>${count(stats.users_by_platform, "telegram")}</b><span>в Telegram</span>${teachers(count(stats.teachers_by_platform, "telegram"))}</div>
-        <div class="stat"><b>${count(stats.users_by_platform, "vk")}</b><span>в VK</span>${teachers(count(stats.teachers_by_platform, "vk"))}</div>
-        <div class="stat"><b>${stats.users_blocked}</b><span>заблокировали бота</span></div>
+        <div class="stat"><b>${full(sum(stats.users_by_platform))}</b><span>всего</span>${teachers(sum(stats.teachers_by_platform))}</div>
+        <div class="stat"><b>${full(count(stats.users_by_platform, "telegram"))}</b><span>в Telegram</span>${teachers(count(stats.teachers_by_platform, "telegram"))}</div>
+        <div class="stat"><b>${full(count(stats.users_by_platform, "vk"))}</b><span>в VK</span>${teachers(count(stats.teachers_by_platform, "vk"))}</div>
+        <div class="stat"><b>${full(stats.users_blocked)}</b><span>заблокировали бота</span></div>
     </div>`;
 }
 
@@ -94,24 +112,33 @@ function renderTable() {
 
     render(h`
         ${items.length ? h`<table class="users">
-            <colgroup><col class="c-platform"><col class="c-id"><col class="c-role"><col><col class="c-age"></colgroup>
-            <thead><tr><th>Платформа</th><th>ID</th><th>Роль</th><th>Чьё расписание</th><th>С нами</th></tr></thead>
+            <colgroup><col class="c-platform"><col class="c-id"><col class="c-role"><col><col class="c-seen"><col class="c-age"></colgroup>
+            <thead><tr><th>Платформа</th>${sortHeader("platform_user_id", "ID")}<th>Роль</th><th>Чьё расписание</th>
+                ${sortHeader("last_seen_at", "Последний раз")}${sortHeader("created_at", "С нами")}</tr></thead>
             <tbody>${items.map((user, index) => h`<tr data-user-row data-index="${index}" class="${keyOf(user) === selectedKey ? "selected" : ""}">
                 <td><span class="badge ${user.platform}">${PLATFORM_NAMES[user.platform]}</span></td>
                 <td class="num">${user.platform_user_id}</td>
                 <td><span class="badge ${user.role}">${ROLE_NAMES[user.role]}</span></td>
                 <td class="ellipsis">${userTarget(user)}</td>
+                <td class="seen${user.last_seen_at ? "" : " never"}" title="${user.last_seen_at ? formatDate(user.last_seen_at) : "Не писал боту с тех пор, как это начали записывать"}">${formatSeen(user.last_seen_at)}</td>
                 <td class="age" title="${formatDate(user.created_at)}">${blockedDot(user)}${formatAge(user.created_at)}</td>
             </tr>`)}</tbody>
-        </table>` : h`<p class="empty">Никого не нашлось.</p>`}
+        </table>` : h`<p class="empty">Никого не нашлось</p>`}
         ${total > PAGE_SIZE ? h`<div class="pager">
             <button id="prev" ${attr(offset === 0, "disabled")}>← Назад</button>
-            <span class="label">${offset + 1}–${offset + items.length} из ${total}</span>
+            <span class="label">${offset + 1}–${offset + items.length} из ${full(total)}</span>
             <button id="next" ${attr(offset + PAGE_SIZE >= total, "disabled")}>Вперёд →</button>
-        </div>` : h`<p class="label" style="margin:8px 0 0">Всего: ${total}</p>`}
+        </div>` : h`<p class="label" style="margin:12px 0 0">Всего: ${full(total)}</p>`}
     `, box);
 
     $$("tbody tr", box).forEach((row) => row.addEventListener("click", () => select(items[Number(row.dataset.index)])));
+    $$("[data-sort]", box).forEach((button) => button.addEventListener("click", () => {
+        const key = button.dataset.sort;
+        filters.order = filters.sort === key && filters.order === "desc" ? "asc" : "desc";
+        filters.sort = key;
+        filters.offset = 0;
+        load();
+    }));
     $("#prev", box)?.addEventListener("click", () => {
         filters.offset = Math.max(0, offset - PAGE_SIZE);
         load();

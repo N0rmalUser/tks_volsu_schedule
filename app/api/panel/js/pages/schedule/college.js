@@ -34,8 +34,8 @@ export function render() {
     const blocks = Object.entries(settings.state.substitute_college);
     return h`<div class="card">
         <h2>Замены в колледже</h2>
-        <p class="hint">Условия проверяются сверху вниз: срабатывает первое, чей текст есть в названии предмета.</p>
-        ${blocks.length ? blocks.map(([owner, rules]) => renderBlock(owner, split(rules))) : h`<p class="empty">Пока пусто.</p>`}
+        <p class="hint">Условия проверяются сверху вниз: срабатывает первое, чей текст есть в названии предмета</p>
+        ${blocks.length ? blocks.map(([owner, rules]) => renderBlock(owner, split(rules))) : h`<p class="empty">Пока пусто</p>`}
         <form class="add-form" data-add-owner style="margin-top:12px">
             <input name="owner" list="dl-college" placeholder="Преподаватель колледжа" required>
             <button>Добавить преподавателя</button>

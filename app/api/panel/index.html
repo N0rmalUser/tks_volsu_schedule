@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Админка расписания ТКС</title>
+    <script src="js/boot.js"></script>
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/files.css">
@@ -13,23 +14,55 @@
     <link rel="stylesheet" href="css/metrics.css">
 </head>
 <body>
-<header class="topbar" hidden>
-    <span class="brand">Расписание ТКС</span>
+<aside class="sidebar" hidden>
+    <div class="sidebar-head">
+        <div class="brand">
+            <b>Расписание ТКС</b>
+        </div>
+        <button type="button" id="collapse" class="collapse" title="Свернуть панель" aria-label="Свернуть панель">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path class="chevron" d="m16 15-3-3 3-3"/></svg>
+        </button>
+    </div>
     <nav>
-        <a href="#/metrics" data-nav="metrics">Метрики</a>
-        <a href="#/logs" data-nav="logs">Логи</a>
-        <a href="#/users" data-nav="users">Пользователи</a>
-        <a href="#/schedule" data-nav="schedule">Расписание</a>
+        <a href="#/metrics" data-nav="metrics" title="Метрики">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>Метрики</span>
+        </a>
+        <a href="#/logs" data-nav="logs" title="Логи">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span>Логи</span>
+        </a>
+        <a href="#/users" data-nav="users" title="Пользователи">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Пользователи</span>
+        </a>
+        <a href="#/schedule" data-nav="schedule" title="Расписание">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Расписание</span>
+        </a>
     </nav>
-    <span class="week" id="week"></span>
-    <button type="button" id="logout" class="logout" title="Выйти" aria-label="Выйти">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>
-        </svg>
-        <span>Выйти</span>
-    </button>
-</header>
+    <div class="sidebar-foot">
+        <div class="week" id="week"></div>
+        <div class="theme" id="theme" role="group" aria-label="Тема">
+            <button type="button" data-theme="system" title="Тема как в системе">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                <span>Авто</span>
+            </button>
+            <button type="button" data-theme="light" title="Светлая тема">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                <span>Светлая</span>
+            </button>
+            <button type="button" data-theme="dark" title="Тёмная тема">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span>Тёмная</span>
+            </button>
+        </div>
+        <button type="button" id="logout" class="logout" title="Выйти" aria-label="Выйти">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            <span>Выйти</span>
+        </button>
+    </div>
+</aside>
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/main.js"></script>

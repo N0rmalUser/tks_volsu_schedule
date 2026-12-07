@@ -1,4 +1,4 @@
-from typing import Annotated, Protocol
+from typing import Annotated, Literal, Protocol
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -8,7 +8,7 @@ from app.api.dependencies import SessionDep, require_client
 from app.core.enums import Platform, UserRole
 from app.database.models import User
 from app.database.repository.directory import DirectoryRepository
-from app.database.repository.user import UserRepository
+from app.database.repository.user import UserRepository, UserSort
 from app.schemas.api import NOT_NULLABLE_USER_FIELDS, DirectoryItem, UserOut, UserPage, UserPatch
 from app.services.user import UserService
 
@@ -51,6 +51,7 @@ def _to_out(service: UserService) -> UserOut:
         default_teacher=_item(user.default_teacher),
         default_id=service.get_default_id(),
         created_at=user.created_at,
+        last_seen_at=user.last_seen_at,
         bot_blocked=user.bot_blocked,
         tg_topic_id=user.tg_topic_id,
         tg_tracking=user.tg_tracking,
@@ -95,16 +96,20 @@ async def list_users(  # noqa: PLR0913, PLR0917
     role: UserRole | None = None,
     search: Annotated[str | None, Query(max_length=20, description="Часть ID в мессенджере")] = None,
     bot_blocked: bool | None = None,
+    sort: Annotated[UserSort, Query(description="По какому полю сортировать")] = "created_at",
+    order: Annotated[Literal["asc", "desc"], Query(description="По возрастанию или убыванию")] = "desc",
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> UserPage:
-    """Пользователи для админки, новые сверху."""
+    """Пользователи для админки, по умолчанию новые сверху."""
 
     users, total = await UserRepository(session).search(
         platform=platform,
         role=role,
         id_contains=search,
         bot_blocked=bot_blocked,
+        sort=sort,
+        descending=order == "desc",
         limit=limit,
         offset=offset,
     )

@@ -1,54 +1,81 @@
+/*
+ * Пульт дежурного: ночная чернильная шкала, приглушённые поверхности и один зелёный акцент,
+ * как индикатор «в эфире». Цвет живёт в данных: графиках, лампах статуса, тепловой карте.
+ * Тема задаётся атрибутом data-theme на <html>: его ставит theme.js (выбор или как в системе).
+ */
 :root {
-    --bg: #f5f6f8;
+    --sidebar-w: 240px;
+    --bg-deep: #eceff4;
+    --bg: #f5f7fa;
     --surface: #ffffff;
-    --surface-2: #f0f2f5;
-    --text: #1d2129;
-    --muted: #6b7280;
-    --border: #e2e5ea;
-    --accent: #2563eb;
-    --accent-soft: #e8f0fe;
+    --surface-2: #eceff4;
+    --text: #111827;
+    --text-2: #4b5565;
+    --muted: #6b7487;
+    --border: rgb(17 24 39 / .09);
+    --border-strong: rgb(17 24 39 / .16);
+    --accent: #0f7a54;
+    --accent-ink: #0f7a54;
+    --accent-soft: rgb(15 122 84 / .1);
     --accent-text: #ffffff;
     --danger: #dc2626;
-    --ok: #16a34a;
-    --tg: #229ed9;
-    --vk: #0077ff;
-    --radius: 10px;
-    --shadow: 0 12px 40px rgb(0 0 0 / .18);
-    --s-telegram: var(--tg);
-    --s-vk: #f47230;
-    --s-backend: #00b894;
-    --s-worker: #f2a600;
-    --s-seq: #1b64be;
-    --s-seq-light: #84b9f3;
-    --grid: #e7e7e7;
-    --axis: #c2c2c2;
-    --good: #0aac23;
-    --warn: #fbb315;
-    --bad: #dc3c3d;
-    color-scheme: light dark;
+    --ok: #15803d;
+    --radius: 8px;
+    --radius-card: 12px;
+    --radius-panel: 16px;
+    --shadow: 0 8px 24px rgb(17 24 39 / .08), 0 1px 2px rgb(17 24 39 / .06);
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    /*
+     * Серии графиков подобраны под каждую тему: Telegram ведёт цветом акцента, VK — холодный синий,
+     * бэкенд — медь, воркер — серый. В светлой теме тона темнее и плотнее, чтобы держать контраст на белом.
+     */
+    --s-telegram: #12996a;
+    --s-vk: #4f7fd9;
+    --s-backend: #c07a3a;
+    --s-worker: #8b94a8;
+    --s-seq: #12996a;
+    --s-seq-light: #8ed6b4;
+    --grid: rgb(17 24 39 / .06);
+    --axis: rgb(17 24 39 / .18);
+    /* Час без сбоев на полосе аптайма: чистый светлый зелёный, не смешанный с серым. */
+    --uptime-ok: #9be0bf;
+    --good: #1f9d63;
+    --warn: #e0a100;
+    --bad: #dc2626;
+    color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg: #111317;
-        --surface: #1a1d23;
-        --surface-2: #23272f;
-        --text: #e6e8eb;
-        --muted: #9aa1ac;
-        --border: #2e333c;
-        --accent: #4f8cff;
-        --accent-soft: #1e2a44;
-        --danger: #f87171;
-        --ok: #4ade80;
-        --shadow: 0 12px 40px rgb(0 0 0 / .5);
-        --s-vk: #e76624;
-        --s-backend: #00a888;
-        --s-worker: #d28e05;
-        --s-seq: #519ced;
-        --s-seq-light: #1b64be;
-        --grid: #2a2e36;
-        --axis: #474b55;
-    }
+:root[data-theme="dark"] {
+    --bg-deep: #07080d;
+    --bg: #0b0d14;
+    --surface: #11141c;
+    --surface-2: #1a1e28;
+    --text: #eef0f5;
+    --text-2: #a3a9b8;
+    --muted: #7a8296;
+    --border: rgb(238 240 245 / .08);
+    --border-strong: rgb(238 240 245 / .14);
+    --accent: #3ecf8e;
+    --accent-ink: #5ad9a0;
+    --accent-soft: rgb(62 207 142 / .12);
+    --accent-text: #04140c;
+    --danger: #f0686c;
+    --ok: #4cc38a;
+    --shadow: 0 16px 40px rgb(0 0 0 / .5);
+    --s-telegram: #3ecf8e;
+    --s-vk: #6f9cf2;
+    --s-backend: #e0975a;
+    --s-worker: #8b93a7;
+    --s-seq: #3ecf8e;
+    --s-seq-light: #2a8a60;
+    --grid: rgb(238 240 245 / .05);
+    --axis: rgb(238 240 245 / .14);
+    --uptime-ok: #23a36c;
+    --good: #4cc38a;
+    --warn: #f2c94c;
+    --bad: #f0686c;
+    color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -57,19 +84,25 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 14px/20px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-a { color: var(--accent); text-decoration: none; }
+a { color: var(--accent-ink); text-decoration: none; }
 a:hover { text-decoration: underline; }
 [hidden] { display: none !important; }
+b, strong { font-weight: 500; }
+code { font-family: var(--mono); font-size: 13px; }
 
-h1 { font-size: 24px; margin: 0 0 20px; }
-h2 { font-size: 17px; margin: 0 0 4px; }
+:is(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+svg.icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+h1 { font-size: 28px; line-height: 36px; font-weight: 500; margin: 0 0 24px; }
+h2 { font-size: 15px; line-height: 20px; font-weight: 500; margin: 0 0 4px; }
+
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
 .label { font-size: 13px; color: var(--muted); }
-.empty { color: var(--muted); font-size: 13px; padding: 4px 0 8px; }
+.empty { color: var(--muted); font-size: 13px; padding: 4px 0 8px; margin: 0; }
 
 .result { font-size: 13px; color: var(--muted); }
 .result.error { color: var(--danger); white-space: pre-line; }
@@ -77,17 +110,21 @@ h2 { font-size: 17px; margin: 0 0 4px; }
 
 button {
     font: inherit;
-    padding: 7px 14px;
+    height: 36px;
+    padding: 0 16px;
     border-radius: var(--radius);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text);
     cursor: pointer;
     white-space: nowrap;
+    transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .12s var(--ease);
 }
-button:hover { border-color: var(--muted); }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-button.ghost { border-color: transparent; background: none; color: var(--muted); }
+button:hover { background: var(--surface-2); }
+button:active:not(:disabled) { transform: scale(.98); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 500; }
+button.primary:hover { background: color-mix(in oklab, var(--accent) 88%, var(--text)); }
+button.ghost { border-color: transparent; background: none; color: var(--text-2); }
 button.ghost:hover { color: var(--text); background: var(--surface-2); }
 button:disabled { opacity: .55; cursor: progress; }
 button.loading::before {
@@ -104,81 +141,118 @@ button.loading::before {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* Кнопка «убрать»: символ × в разметке заменяется линейной иконкой. */
 .x {
+    display: inline-grid;
+    place-items: center;
     width: 24px;
     height: 24px;
     padding: 0;
     border: none;
-    border-radius: 50%;
+    border-radius: 6px;
     background: none;
     color: var(--muted);
-    font-size: 16px;
-    line-height: 1;
+    font-size: 0;
     flex: none;
 }
-.x:hover { color: var(--danger); background: rgb(220 38 38 / .1); }
+.x::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: var(--icon-x) center / 16px no-repeat;
+    mask: var(--icon-x) center / 16px no-repeat;
+}
+.x:hover { color: var(--danger); background: color-mix(in oklab, var(--danger) 12%, transparent); }
+:root {
+    --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
 
 input, select {
     font: inherit;
+    height: 36px;
     color: var(--text);
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius);
-    padding: 7px 10px;
+    padding: 0 12px;
     min-width: 0;
 }
+input[type="checkbox"] { height: auto; accent-color: var(--accent); }
 input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
 
-.segmented { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 18px; padding: 3px; gap: 2px; }
-.segmented button { border: none; background: none; border-radius: 999px; padding: 5px 14px; color: var(--muted); }
-.segmented button:hover { color: var(--text); }
-.segmented button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / .15); }
-.segmented.big button { padding: 8px 26px; font-size: 16px; }
+.segmented { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 10px; padding: 2px; gap: 2px; }
+.segmented button { height: 32px; border: none; background: none; border-radius: var(--radius); padding: 0 12px; color: var(--text-2); }
+.segmented button:hover { color: var(--text); background: none; }
+.segmented button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .16), inset 0 0 0 1px var(--border-strong); }
+.segmented.big button { height: 40px; padding: 0 20px; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
 
 .tabs {
     display: flex;
     gap: 4px;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
 }
 .tabs button {
+    height: 40px;
     border: none;
     background: none;
     border-radius: 0;
-    padding: 8px 14px;
-    color: var(--muted);
+    padding: 0 12px;
+    color: var(--text-2);
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
 }
+.tabs button:hover { background: none; color: var(--text); }
 .tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
 
-.badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; background: var(--surface-2); white-space: nowrap; }
-.badge.telegram { color: var(--tg); background: rgb(34 158 217 / .12); }
-.badge.vk { color: var(--vk); background: rgb(0 119 255 / .12); }
-.badge.bad { color: var(--danger); background: rgb(220 38 38 / .1); }
-.badge.teacher { color: var(--ok); background: rgb(22 163 74 / .12); }
-.badge.admin { color: #a855f7; background: rgb(168 85 247 / .12); }
-/* Бэкенд и воркер в логах — цвета их серий на графиках метрик. */
-.badge.backend { color: color-mix(in oklab, var(--s-backend) 80%, var(--text)); background: color-mix(in oklab, var(--s-backend) 14%, transparent); }
-.badge.worker { color: color-mix(in oklab, var(--s-worker) 80%, var(--text)); background: color-mix(in oklab, var(--s-worker) 14%, transparent); }
+/* Бейджи нейтральные; цвет платформы или сервиса — только точка, как у серии на графиках. */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-2);
+    background: var(--surface-2);
+    white-space: nowrap;
+}
+.badge:is(.telegram, .vk, .backend, .worker)::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dot);
+}
+.badge.telegram { --dot: var(--s-telegram); }
+.badge.vk { --dot: var(--s-vk); }
+.badge.backend { --dot: var(--s-backend); }
+.badge.worker { --dot: var(--s-worker); }
+.badge.student { background: none; padding: 0; color: var(--muted); }
+.badge.teacher { color: var(--text); }
+.badge.admin { color: var(--accent-ink); background: var(--accent-soft); }
+.badge.bad { color: var(--danger); background: color-mix(in oklab, var(--danger) 12%, transparent); }
 
 .chip {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 3px 4px 3px 10px;
+    gap: 4px;
+    height: 28px;
+    padding: 0 2px 0 8px;
     background: var(--surface-2);
-    border-radius: 999px;
+    border-radius: 6px;
     font-size: 14px;
 }
-.chip .x { width: 20px; height: 20px; font-size: 14px; }
-.chip.plain { padding-right: 10px; }
-.chip.key { background: var(--accent-soft); font-weight: 500; padding-right: 10px; }
+.chip .x { width: 24px; height: 24px; border-radius: 4px; }
+.chip.plain { padding-right: 8px; }
+.chip.key { background: none; box-shadow: inset 0 0 0 1px var(--border-strong); font-weight: 500; padding-right: 8px; }
 
-.login { max-width: 360px; margin: 12vh auto; }
+.login { max-width: 360px; margin: 16vh auto; }
 .login form { display: grid; gap: 12px; }
 
 #toast {
@@ -187,12 +261,12 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
     top: 20px;
     transform: translate(-50%, -8px);
     max-width: 480px;
-    padding: 10px 18px;
+    padding: 8px 16px;
     border-radius: var(--radius);
     background: var(--text);
     color: var(--bg);
     opacity: 0;
-    transition: opacity .2s, transform .2s;
+    transition: opacity .2s var(--ease), transform .2s var(--ease);
     pointer-events: none;
     white-space: pre-line;
     z-index: 50;
@@ -200,8 +274,30 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 #toast.error { background: var(--danger); color: #fff; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
-.stat b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.stat span { color: var(--muted); font-size: 13px; }
-.stat small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+/*
+ * Показания: одна панель, цифры разделены линиями, как шкалы прибора.
+ * Тень слева и сверху у каждой ячейки даёт сетку линий и при переносе строк.
+ */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(152px, 1fr));
+    margin-bottom: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+}
+.stat { padding: 16px 20px; box-shadow: -1px -1px 0 var(--border); min-width: 0; }
+.stat b { display: block; font-size: 32px; line-height: 40px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.stat span { display: block; margin-top: 4px; color: var(--text-2); font-size: 13px; }
+.stat small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.stat.lead b { color: var(--accent-ink); }
+
+/* Числитель и знаменатель: дробь, у которой горит текущая половина. */
+.frac { display: inline-grid; grid-template-rows: 5px 5px; gap: 2px; width: 12px; flex: none; }
+.frac::before, .frac::after { content: ""; border-radius: 1px; background: var(--border-strong); }
+.frac.odd::before, .frac.even::after { background: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

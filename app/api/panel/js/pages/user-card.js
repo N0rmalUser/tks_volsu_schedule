@@ -1,6 +1,6 @@
 import { api, AUTH_REQUIRED } from "../api.js";
 import { $, busy, h, render, toast } from "../dom.js";
-import { eventName, formatAge, formatDate, formatTime, logSummary, PLATFORM_NAMES, ROLE_NAMES } from "../format.js";
+import { eventName, formatAge, formatDate, formatSeen, formatTime, logSummary, PLATFORM_NAMES, ROLE_NAMES } from "../format.js";
 import { onPageLeave } from "../router.js";
 
 const card = document.createElement("aside");
@@ -86,7 +86,7 @@ async function loadActivity(user) {
             <span>${eventName(record.event)}${activityDetail(record)}</span>
             ${record.level === "error" ? h`<span class="bad-text" title="${logSummary(record)}">ошибка</span>` : ""}
         </li>`)}</ul>`
-        : h`<p class="empty">Записей пока нет.</p>`, box);
+        : h`<p class="empty">Записей пока нет</p>`, box);
 }
 
 /** onChange(updated) — роль изменилась; onClose() — карточку закрыли. */
@@ -102,6 +102,7 @@ export function openUserCard(user, links, { onChange, onClose }) {
             h`<button type="button" data-role="${value}" class="${user.role === value ? "on" : ""}">${title}</button>`)}</div>
         <dl class="info">
             <dt>С нами</dt><dd>${formatAge(user.created_at)}<br><span class="label">${formatDate(user.created_at)}</span></dd>
+            <dt>Последний раз</dt><dd>${formatSeen(user.last_seen_at)}${user.last_seen_at ? h`<br><span class="label">${formatDate(user.last_seen_at)}</span>` : ""}</dd>
             <dt>Расписание</dt><dd>${userTarget(user)}</dd>
             <dt>Группа</dt><dd>${chosen(user.default_group, user.group)}</dd>
             <dt>Преподаватель</dt><dd>${chosen(user.default_teacher, user.teacher)}</dd>
@@ -115,7 +116,7 @@ export function openUserCard(user, links, { onChange, onClose }) {
         </div>
         ${link.url
             ? h`<a class="open-link" href="${link.url}" target="_blank" rel="noopener">${link.title}</a>`
-            : h`<p class="hint" style="margin:18px 0 0">${link.hint}</p>`}
+            : h`<p class="hint" style="margin:20px 0 0">${link.hint}</p>`}
     `, card);
     loadActivity(user);
     card.hidden = false;

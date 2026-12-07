@@ -32,6 +32,7 @@ async def receive_logs(batch: LogBatch) -> TelemetryAck:
     """Пачка записей логов бота или воркера."""
 
     await telemetry.write_logs([record.model_dump() | {"service": batch.service} for record in batch.records])
+    await telemetry.touch_users(batch.records)
     return TelemetryAck(accepted=len(batch.records))
 
 

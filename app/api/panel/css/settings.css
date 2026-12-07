@@ -1,4 +1,4 @@
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
 .tile {
     position: relative;
@@ -6,7 +6,7 @@
     align-items: center;
     justify-content: center;
     min-height: 40px;
-    padding: 6px 30px;
+    padding: 4px 32px;
     background: var(--surface-2);
     border: 1px solid transparent;
     border-radius: var(--radius);
@@ -14,33 +14,33 @@
     cursor: grab;
     user-select: none;
 }
-.tile:hover { border-color: var(--border); }
-.tile.separator { background: none; border: 1px dashed var(--border); color: var(--muted); font-size: 13px; }
+.tile:hover { border-color: var(--border-strong); }
+.tile.separator { background: none; border: 1px dashed var(--border-strong); color: var(--muted); font-size: 13px; }
 .tile.dragging { opacity: .4; }
 .tile.drop-target { border-color: var(--accent); background: var(--accent-soft); }
 .tile .x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); opacity: 0; }
 .tile:hover .x, .tile:focus-within .x { opacity: 1; }
-.tile input { width: 100%; text-align: center; padding: 4px; }
+.tile input { width: 100%; height: 32px; text-align: center; padding: 0 4px; }
 
-.tile.add { padding: 0; background: none; border: 1px dashed var(--border); cursor: text; }
+.tile.add { padding: 0; background: none; border: 1px dashed var(--border-strong); cursor: text; }
 .tile.add input { border: none; background: none; height: 38px; }
 .tile.add input:focus { outline: none; }
 .tile.add:focus-within { border-color: var(--accent); border-style: solid; }
 
-.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(256px, 1fr)); gap: 8px; }
 .person {
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: 44px;
-    padding: 6px 6px 6px 12px;
+    padding: 4px 4px 4px 12px;
     background: var(--surface-2);
     border: 1px solid transparent;
     border-radius: var(--radius);
 }
-.person:hover { border-color: var(--border); }
+.person:hover { border-color: var(--border-strong); }
 .person .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.person > input { flex: 1; min-width: 0; padding: 4px 8px; }
+.person > input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; }
 .person .x { opacity: 0; }
 .person:hover .x, .person:focus-within .x { opacity: 1; }
 
@@ -49,50 +49,51 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 10px 3px 8px;
+    height: 24px;
+    padding: 0 8px;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 6px;
     color: var(--muted);
     font-size: 12px;
     cursor: pointer;
     user-select: none;
 }
-.college-toggle input { flex: none; margin: 0; padding: 0; width: 13px; height: 13px; accent-color: var(--accent); cursor: pointer; }
+.college-toggle input { flex: none; margin: 0; padding: 0; width: 12px; height: 12px; accent-color: var(--accent); cursor: pointer; }
 .college-toggle:hover { color: var(--text); }
-.college-toggle:has(input:checked) { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.college-toggle:has(input:checked) { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
 .person:not(.college) .college-toggle { opacity: .55; }
 .person:hover .college-toggle { opacity: 1; }
-.add-form .college-toggle { padding-block: 0; }
+.add-form .college-toggle { height: 36px; padding: 0 12px; border-radius: var(--radius); }
 .add-form .college-toggle input { flex: none; }
 
-.chip-input { border: 1px dashed var(--border); border-radius: 999px; padding: 3px 10px; width: 150px; font-size: 14px; background: none; }
+.chip-input { height: 28px; border: 1px dashed var(--border-strong); border-radius: 6px; padding: 0 8px; width: 152px; font-size: 14px; background: none; }
 
 .entries { display: grid; gap: 8px; margin-bottom: 12px; }
 .entry {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
-    padding: 8px 8px 8px 10px;
+    gap: 8px;
+    padding: 8px 8px 8px 12px;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: 10px;
 }
 .entry .arrow { color: var(--muted); font-size: 13px; }
 .entry > .x { margin-left: auto; }
 
 .add-form { display: flex; gap: 8px; flex-wrap: wrap; }
 .add-form input { flex: 1 1 160px; }
-.add-form input.narrow { flex: 0 0 120px; }
+.add-form input.narrow { flex: 0 0 128px; }
 
-.rule-block { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+.rule-block { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
 .rule-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .rule-head .x { margin-left: auto; }
-.rules { margin: 0 0 10px; padding-left: 22px; display: grid; gap: 6px; }
+.rules { margin: 0 0 12px; padding-left: 24px; display: grid; gap: 8px; }
 .rules li { color: var(--muted); }
 .rules li > * { vertical-align: middle; }
 .rules li span:not(.chip) { font-size: 13px; }
 .rules li .chip { color: var(--text); }
-.fallback { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+.fallback { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 14px; }
 .fallback span { color: var(--muted); white-space: nowrap; }
 .fallback input { flex: 1; }
 
@@ -104,17 +105,21 @@
     display: flex;
     gap: 12px;
     align-items: center;
-    padding: 10px 12px 10px 20px;
+    padding: 8px 8px 8px 20px;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-card);
     box-shadow: var(--shadow);
     z-index: 20;
 }
 
 @media (max-width: 640px) {
-    .tile { padding: 6px 22px; font-size: 14px; }
+    .tile { padding: 4px 24px; }
     .tiles { gap: 4px; }
     .save-bar { left: 8px; right: 8px; transform: none; border-radius: var(--radius); }
     .save-bar span { flex: 1; font-size: 13px; }
 }
+
+.segmented button:not(.on) .frac::before, .segmented button:not(.on) .frac::after { background: var(--border-strong); }
+.segmented button:not(.on) .frac.odd::before, .segmented button:not(.on) .frac.even::after { background: var(--muted); }
+.card > h2 + .segmented, .card > .hint + .segmented { margin-top: 8px; }

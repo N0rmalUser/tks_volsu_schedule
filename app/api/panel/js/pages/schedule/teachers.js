@@ -26,7 +26,7 @@ export function render() {
                     <input type="checkbox" data-college-toggle ${attr(inCollege, "checked")}>колледж</label>
                 <button type="button" class="x" data-remove-teacher title="Удалить">×</button>
             </div>`;
-        })}</div>` : h`<p class="empty">Пока пусто.</p>`}
+        })}</div>` : h`<p class="empty">Пока пусто</p>`}
         <form class="add-form" data-add-teacher style="margin-top:12px">
             <input name="name" placeholder="Иванов И.И." required>
             <label class="college-toggle" title="Пары загружаются из API колледжа"><input type="checkbox" name="college">колледж</label>

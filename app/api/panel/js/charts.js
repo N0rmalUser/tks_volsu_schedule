@@ -64,15 +64,16 @@ function scale(max) {
     return { top: Math.ceil(max / niceStep) * niceStep, step: niceStep };
 }
 
-function frame(width, count) {
+function frame(width, count, height = HEIGHT) {
     const plotWidth = width - PAD.left - PAD.right;
     const band = plotWidth / count;
     return {
         width,
+        height,
         band,
         x: (index) => PAD.left + band * (index + 0.5),
-        plotBottom: HEIGHT - PAD.bottom,
-        plotHeight: HEIGHT - PAD.top - PAD.bottom,
+        plotBottom: height - PAD.bottom,
+        plotHeight: height - PAD.top - PAD.bottom,
     };
 }
 
@@ -88,7 +89,7 @@ function axes(f, { top, step }, labels) {
     const fit = Math.max(2, Math.floor((f.width - PAD.left) / 64));
     const every = Math.max(1, Math.ceil(filled.length / fit));
     const xLabels = filled.filter((_, position) => position % every === 0).map((index) =>
-        h`<text class="tick" x="${f.x(index)}" y="${HEIGHT - 6}" text-anchor="middle">${labels[index]}</text>`);
+        h`<text class="tick" x="${f.x(index)}" y="${f.height - 6}" text-anchor="middle">${labels[index]}</text>`);
     return h`${grid}${xLabels}`;
 }
 
@@ -118,13 +119,13 @@ function roundedTop(x, y, width, height, radius) {
  * series: [{ key, label, values }], складываются друг на друга.
  * labels — подписи интервалов под осью, titles — заголовки подсказок.
  */
-export function columnChart(container, { series, labels, titles, unit = "" }) {
+export function columnChart(container, { series, labels, titles, unit = "", height = HEIGHT }) {
     const totals = labels.map((_, index) => series.reduce((sum, s) => sum + (s.values[index] ?? 0), 0));
     const max = Math.max(...totals);
     const peak = max > 0 ? totals.indexOf(max) : -1;
 
     responsive(container, (width) => {
-        const f = frame(width, labels.length);
+        const f = frame(width, labels.length, height);
         const sc = scale(max);
         const y = (value) => (value / sc.top) * f.plotHeight;
         const barWidth = Math.max(2, Math.min(BAR_MAX, f.band - GAP * 2));
@@ -151,7 +152,7 @@ export function columnChart(container, { series, labels, titles, unit = "" }) {
                 <rect class="hit" x="${f.x(index) - f.band / 2}" y="${PAD.top}" width="${f.band}" height="${f.plotHeight}"/></g>`;
         });
 
-        container.innerHTML = h`<svg class="chart" width="${width}" height="${HEIGHT}" role="img">
+        container.innerHTML = h`<svg class="chart" width="${width}" height="${height}" role="img">
             ${axes(f, sc, labels)}${columns}</svg>
             ${series.length > 1 ? legend(series.map((s) => ({ ...s, total: s.values.reduce((a, b) => a + (b ?? 0), 0) }))) : ""}`.value;
 
@@ -244,7 +245,7 @@ export function heatmap(container, matrix, noun) {
             <span></span>${Array.from({ length: 24 }, (_, hour) => h`<span class="hm-hour">${hour % 3 === 0 ? hour : ""}</span>`)}
             ${matrix.map((row, day) => h`<span class="hm-day">${WEEKDAYS[day]}</span>${row.map((value, hour) => {
                 const share = max ? value / max : 0;
-                const style = value ? `background:color-mix(in oklab, var(--s-seq) ${Math.round(12 + share * 88)}%, var(--surface))` : "";
+                const style = value ? `background:color-mix(in oklch, var(--s-seq) ${Math.round(12 + share * 88)}%, var(--surface))` : "";
                 return h`<span class="hm-cell" data-day="${day}" data-hour="${hour}" style="${style}"></span>`;
             })}`)}
         </div>
@@ -281,7 +282,7 @@ export function bindTips(root) {
 }
 
 /** items: [{ name, count }] — полоска показывает долю от самого большого. */
-export function barList(items, { empty = "Пока нет данных.", total } = {}) {
+export function barList(items, { empty = "Пока нет данных", total } = {}) {
     if (!items.length) return h`<p class="empty">${empty}</p>`;
     const max = Math.max(...items.map((item) => item.count));
     return h`<ol class="bar-list">${items.map((item) => h`<li>

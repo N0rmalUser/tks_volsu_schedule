@@ -5,15 +5,16 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 import structlog
-from sqlalchemy import delete, func, insert, select, text
+from sqlalchemy import bindparam, delete, func, insert, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.core import config
 from app.core.constants import TZ
+from app.core.enums import Platform
 from app.core.log_buffer import TELEMETRY_LOGGER, get_buffer
-from app.database.models import DailyMetric, Heartbeat, LogRecord
+from app.database.models import DailyMetric, Heartbeat, LogRecord, User
 from app.database.session import session_scope
-from app.schemas.telemetry import SERVICES, ImportStatus, LogOut, ServiceStatus, StatusOut
+from app.schemas.telemetry import SERVICES, ImportStatus, LogIn, LogOut, ServiceStatus, StatusOut
 
 
 log = structlog.get_logger(TELEMETRY_LOGGER)
@@ -42,6 +43,44 @@ async def write_logs(rows: list[dict[str, Any]]) -> None:
         return
     async with session_scope() as session:
         await session.execute(insert(LogRecord), rows)
+
+
+# Что считается использованием бота: сообщение или нажатие кнопки (как в графике запросов).
+USER_ACTIVITY_KINDS = ("message", "callback")
+
+_users = User.__table__
+_TOUCH_USER = (
+    update(_users)
+    .where(_users.c.platform == bindparam("b_platform"), _users.c.platform_user_id == bindparam("b_user_id"))
+    .values(last_seen_at=func.greatest(func.coalesce(_users.c.last_seen_at, bindparam("b_ts")), bindparam("b_ts")))
+)
+
+
+async def touch_users(records: list[LogIn]) -> None:
+    """Обновляет users.last_seen_at по сообщениям и нажатиям кнопок из пачки логов бота.
+
+    Время не откатывается назад, если пачки пришли не по порядку. Сбой не мешает принять логи:
+    иначе бот прислал бы ту же пачку ещё раз и записи задвоились бы.
+    """
+
+    latest: dict[tuple[Platform, int], datetime] = {}
+    for record in records:
+        if record.event != "bot.update" or record.data.get("kind") not in USER_ACTIVITY_KINDS:
+            continue
+        if record.user_id is None or record.platform not in Platform:
+            continue
+        key = (Platform(record.platform), record.user_id)
+        if key not in latest or record.ts > latest[key]:
+            latest[key] = record.ts
+    if not latest:
+        return
+
+    params = [{"b_platform": platform, "b_user_id": user_id, "b_ts": ts} for (platform, user_id), ts in latest.items()]
+    try:
+        async with session_scope() as session:
+            await session.execute(_TOUCH_USER, params)
+    except Exception as error:
+        log.warning("telemetry.touch_users_failed", error=str(error), users=len(params))
 
 
 async def record_heartbeat(service: str) -> None:
