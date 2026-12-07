@@ -30,7 +30,7 @@ th .sort:hover .icon { opacity: .8; }
 th .sort.on { color: var(--text); }
 th .sort.on .icon { opacity: 1; color: var(--accent); }
 th, td { text-align: left; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border); }
-th { height: 32px; font-weight: 400; color: var(--muted); font-size: 12px; }
+th { height: 32px; font-weight: 400; color: var(--muted); font-size: 12px; white-space: nowrap; }
 td.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 tbody tr { cursor: pointer; transition: background-color .12s var(--ease); }
 tbody tr:hover { background: var(--surface-2); }
@@ -93,7 +93,8 @@ dl.info dt { color: var(--text-2); }
 dl.info dd { margin: 0; }
 
 #users-table { overflow-x: auto; }
-table.users { min-width: 760px; }
+/* Фиксированные колонки 704 + «Чьё расписание» не уже 152: иначе заголовок налезает на соседний. */
+table.users { min-width: 880px; }
 
 @media (max-width: 640px) {
     .drawer { right: 8px; top: 64px; }

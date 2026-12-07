@@ -22,7 +22,7 @@ export async function show(root) {
             ${IMPORTS.map(([kind, title]) => h`<div class="card">
                 <div class="card-head"><h2>${title}</h2><span class="label">${lessons(kind)} пар</span></div>
                 <div class="row">
-                    <button class="primary" data-import="${kind}">Обновить расписание</button>
+                    <button data-import="${kind}">Обновить расписание</button>
                     <span class="result" id="import-${kind}"></span>
                 </div>
             </div>`)}

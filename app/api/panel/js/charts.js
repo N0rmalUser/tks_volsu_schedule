@@ -195,9 +195,10 @@ export function lineChart(container, { series, labels, titles, unit = "" }) {
             const index = s.values.findLastIndex((v) => v != null);
             return index < 0 ? null : { s, index, y: y(s.values[index]) };
         }).filter(Boolean);
-        const crowded = ends.some((a, i) => ends.some((b, j) => i < j && Math.abs(a.y - b.y) < 14));
+        // Подписывается только верхний конец: нижние подписи ложатся на соседние линии.
+        const top = ends.reduce((best, end) => (best && best.y <= end.y ? best : end), null);
         const endMarks = ends.map(({ s, index, y: endY }) => h`<circle class="dot" cx="${f.x(index)}" cy="${endY}" r="4" fill="${color(s.key)}"/>
-            ${crowded ? "" : h`<text class="value" x="${f.x(index) - 8}" y="${endY - 8}" text-anchor="end">${formatNumber(s.values[index])}${unit}</text>`}`);
+            ${top?.s !== s ? "" : h`<text class="value" x="${f.x(index) - 8}" y="${endY - 8}" text-anchor="end">${formatNumber(s.values[index])}${unit}</text>`}`);
 
         container.innerHTML = h`<svg class="chart" width="${width}" height="${HEIGHT}" role="img">
             ${axes(f, sc, labels)}${lines}${endMarks}

@@ -179,7 +179,7 @@ async function loadMetrics() {
         <div class="stats">
             ${ISSUES.map(([key, title, event]) => h`<a class="stat link${metrics.issues[key] ? "" : " zero"}" href="#/logs?event=${event}">
                 <b>${full(metrics.issues[key] ?? 0)}</b><span>${title}</span></a>`)}
-            ${statTile(sum(metrics.server_errors), "ответов бэкенда с кодом 5xx", yearly ? "за год не хранится" : "")}
+            ${statTile(sum(metrics.server_errors), "Ответы бэкенда с кодом 5xx", yearly ? "за год не хранится" : "")}
         </div>
         <div class="grid-2">
             <div class="card"><h2>Ошибки по сервисам</h2><div id="chart-errors"></div></div>

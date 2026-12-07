@@ -130,7 +130,7 @@ svg.chart .column:hover path, svg.chart .column:hover rect:not(.hit) { filter: b
 .uptime span { height: 28px; border-radius: 2px; background: var(--surface-2); transition: filter .12s var(--ease); }
 .uptime span.good { background: var(--uptime-ok); }
 .uptime span.warn { background: var(--warn); }
-.uptime span.bad { background: var(--bad); }
+.uptime span.bad { background: color-mix(in oklab, var(--bad) 75%, var(--surface-2)); }
 .uptime span:hover { filter: brightness(1.25); }
 .uptime-axis { display: flex; justify-content: space-between; font-size: 11px; line-height: 16px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
 
@@ -144,7 +144,8 @@ svg.chart .column:hover path, svg.chart .column:hover rect:not(.hit) { filter: b
 .toggle input { margin: 0; accent-color: var(--accent); }
 .filters select { max-width: 280px; }
 
-.log-table { font-size: 13px; }
+/* Раскладка строк зависит от ширины самой таблицы, а не окна: так она учитывает и боковую панель. */
+.log-table { font-size: 13px; container-type: inline-size; }
 .log-row {
     display: grid;
     grid-template-columns: 128px 112px 232px 152px minmax(0, 1fr);
@@ -221,11 +222,15 @@ svg.chart .column:hover path, svg.chart .column:hover rect:not(.hit) { filter: b
 .activity-list li { display: grid; grid-template-columns: 96px 1fr auto; gap: 8px; }
 .activity-list li > .label { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
 
-@media (max-width: 760px) {
-    .log-row { grid-template-columns: 1fr auto; }
+@container (max-width: 760px) {
+    .log-row { grid-template-columns: 1fr auto; gap: 4px 12px; padding-block: 8px; }
+    .log-row:not(.level-warning, .level-error, .level-critical) .lvl { display: none; }
     .log-row .event { grid-column: 1 / -1; order: -1; }
     .log-row .summary { grid-column: 1 / -1; white-space: normal; }
     .log-row .user:empty { display: none; }
+}
+
+@media (max-width: 760px) {
     .log-list li { grid-template-columns: auto 1fr; }
     .log-list .summary { grid-column: 1 / -1; }
 }
